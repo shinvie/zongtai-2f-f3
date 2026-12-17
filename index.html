@@ -169,10 +169,26 @@
         <!-- Section 1.5: Bedroom 2 Layout & Door Switcher -->
         <section class="space-y-2 pt-3 border-t border-[var(--border)]">
           <div class="flex items-center justify-between">
-            <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">臥室 2 格局方案（6 種）</h2>
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">臥室 2 格局方案（8 種）</h2>
             <span class="text-xs font-mono text-[var(--muted-foreground)]">289 × 261 cm</span>
           </div>
           <div class="grid grid-cols-2 gap-1.5">
+            <button data-bed2="doubleEast" class="bed2-btn px-2 py-1.5 rounded-lg border text-xs font-medium transition text-center">
+              <div>5尺雙人床（東牆）</div>
+              <div class="text-[11px] opacity-80">不壓窗・135cm大櫃</div>
+            </button>
+            <button data-bed2="doubleSouth" class="bed2-btn px-2 py-1.5 rounded-lg border text-xs font-medium transition text-center">
+              <div>5尺雙人床（南窗）</div>
+              <div class="text-[11px] opacity-80">西側133cm大書桌區</div>
+            </button>
+            <button data-bed2="lLoft" class="bed2-btn px-2 py-1.5 rounded-lg border text-xs font-medium transition text-center">
+              <div>高低交錯 L 型</div>
+              <div class="text-[11px] opacity-80">沿用3.5尺＋高架</div>
+            </button>
+            <button data-bed2="bunk" class="bed2-btn px-2 py-1.5 rounded-lg border text-xs font-medium transition text-center">
+              <div>上下舖＋雙書桌</div>
+              <div class="text-[11px] opacity-80">機能最寬敞</div>
+            </button>
             <button data-bed2="doubleLoft" class="bed2-btn px-2 py-1.5 rounded-lg border text-xs font-medium transition text-center">
               <div>雙高架床 SMÅSTAD</div>
               <div class="text-[11px] opacity-80">104×207×182cm</div>
@@ -180,14 +196,6 @@
             <button data-bed2="twin" class="bed2-btn px-2 py-1.5 rounded-lg border text-xs font-medium transition text-center">
               <div>雙單人床並排</div>
               <div class="text-[11px] opacity-80">兩張3尺平面床</div>
-            </button>
-            <button data-bed2="bunk" class="bed2-btn px-2 py-1.5 rounded-lg border text-xs font-medium transition text-center">
-              <div>上下舖＋雙書桌</div>
-              <div class="text-[11px] opacity-80">機能最寬敞</div>
-            </button>
-            <button data-bed2="lLoft" class="bed2-btn px-2 py-1.5 rounded-lg border text-xs font-medium transition text-center">
-              <div>高低交錯 L 型</div>
-              <div class="text-[11px] opacity-80">沿用3.5尺＋高架</div>
             </button>
             <button data-bed2="trundle" class="bed2-btn px-2 py-1.5 rounded-lg border text-xs font-medium transition text-center">
               <div>單床＋子母拉床</div>
@@ -832,7 +840,7 @@
   let state = {
     floor: 'berlin',        // berlin | munich | tile
     wallMode: 'cut',        // low (45) | cut (145) | full (285)
-    bed2Mode: 'lLoft',      // doubleLoft | twin | bunk | lLoft | trundle | single
+    bed2Mode: 'doubleEast', // doubleEast | doubleSouth | lLoft | bunk | doubleLoft | twin | trundle | single
     bed2Door: 'orig',       // orig (original left-hinge inward) | right (right-hinge inward) | slide (corridor sliding)
     layers: {
       furniture: true,
@@ -847,6 +855,28 @@
   };
 
   const BED2_PROFILES = {
+    doubleEast: {
+      title: '臥室 2（5 尺標準雙人床・床頭靠東牆）',
+      desc: '台灣標準 5 尺雙人床（156×195 cm）床頭靠東側主臥牆、床側靠南窗牆，頭不壓窗；北牆門右可放 135 cm 大衣櫃，床尾距西牆還有 90 cm！',
+      collidesOrig: false,
+      collisionNote: '✅ 原內開門完全不卡！床北緣（Z=662）距開啟 90° 的門片（Z=635）還有 27 cm 餘裕。',
+      bullets: [
+        '床北側距北牆有 105 cm，門右直接擺放 135×58 cm 頂天大衣櫃（櫃前留 45 cm 走道）',
+        '床尾距西牆還有約 90 cm，可再配置 45 cm 深淺型書桌／化妝台，動線寬敞',
+        '空調位於房門正上方，冷風順暢吹拂不直吹床頭，免改門保有最佳隔音'
+      ]
+    },
+    doubleSouth: {
+      title: '臥室 2（5 尺標準雙人床・床頭靠南窗）',
+      desc: '台灣標準 5 尺雙人床（156×195 cm）靠東南角放置，西側一口氣釋放 133 cm 超寬活動區，書桌與大衣櫃一次到位！',
+      collidesOrig: false,
+      collisionNote: '✅ 原內開門完全不卡！床西北角距門軸圓弧還有約 17 cm 餘裕（94.8 cm > 78 cm）。',
+      bullets: [
+        '西半側留有 133 cm 寬度，完整容納 135 cm 書桌、座椅、床頭櫃與西北角頂天衣櫃',
+        '開門後視野直通南窗最開闊，適合需要較大書桌或辦公區的雙人次臥',
+        '提醒：床頭位於 75 cm 窗台下方，建議搭配床頭板與遮光窗簾'
+      ]
+    },
     doubleLoft: {
       title: '臥室 2（兩組 IKEA SMÅSTAD 高架床）',
       desc: '依 IKEA SMÅSTAD (695.201.64) 實品尺寸（104×207×高182cm、床下高142cm、148cm書桌＋側邊衣櫃）左右並排，中間走道剩 81 cm。',
@@ -1532,6 +1562,43 @@
       addBox(b, 342, 0, 788, 394, 70, 793, PALETTE.oakDk, 4, false);
       addCylY(b, 412, 0, 44, 730, 15, PALETTE.sofa, 7, 12);
       addBox(b, 505, 0, 559, 625, 215, 616, PALETTE.white, 0, true);
+
+    } else if (state.bed2Mode === 'doubleEast') {
+      // ---- 5-FT STANDARD DOUBLE BED (Headboard East wall X=627, South side against window Z: 662..818) ----
+      // 156 x 195 cm (X: 432..627, Z: 662..818 — 27 cm clear of original door Z=635!)
+      addBox(b, 617, 0, 662, 627, 102, 818, PALETTE.oak, 4, true);     // East headboard
+      addBox(b, 432, 12, 662, 617, 34, 818, PALETTE.oak, 4, true);     // Frame
+      addBox(b, 435, 34, 664, 615, 52, 816, PALETTE.bed1, 7, false);   // 5x6.2 ft Mattress (152x188)
+      addBox(b, 434, 48, 663, 558, 55, 817, PALETTE.bed2, 7, true);    // Warm oat duvet
+      addBox(b, 574, 52, 676, 612, 64, 732, PALETTE.white, 7, false);  // Pillow 1
+      addBox(b, 574, 52, 748, 612, 64, 804, PALETTE.white, 7, false);  // Pillow 2
+      // Large 135x58 cm Wardrobe on North-East wall (X: 492..626, Z: 559..617 — 45 cm walkway in front of bed!)
+      addBox(b, 492, 0, 559, 626, 215, 617, PALETTE.white, 0, true);
+      addBox(b, 558, 0, 617, 626, 215, 619, PALETTE.oak, 4, false);    // Accent oak sliding door panel
+      // Slim 45 cm Study/Vanity Desk on West wall (X: 340..385, Z: 668..792 — 47 cm from bed foot)
+      addBox(b, 340, 70, 668, 385, 74, 792, PALETTE.oak, 4, true);
+      addBox(b, 342, 0, 670, 383, 70, 675, PALETTE.oakDk, 4, false);
+      addBox(b, 342, 0, 786, 383, 70, 791, PALETTE.oakDk, 4, false);
+      addCylY(b, 406, 0, 44, 730, 15, PALETTE.sofa, 7, 12);
+
+    } else if (state.bed2Mode === 'doubleSouth') {
+      // ---- 5-FT STANDARD DOUBLE BED (Headboard South window wall Z=818, SE corner X: 471..627) ----
+      // 156 x 195 cm (X: 471..627, Z: 623..818 — 94.8 cm from door hinge > 78 cm, ZERO collision!)
+      addBox(b, 471, 0, 808, 627, 98, 818, PALETTE.oak, 4, true);      // South headboard under window
+      addBox(b, 471, 12, 623, 627, 34, 808, PALETTE.oak, 4, true);     // Frame
+      addBox(b, 473, 34, 625, 625, 52, 805, PALETTE.bed1, 7, false);   // 5x6.2 ft Mattress
+      addBox(b, 472, 48, 624, 626, 55, 744, PALETTE.bed3, 7, true);    // Sage duvet
+      addBox(b, 486, 52, 766, 542, 64, 802, PALETTE.white, 7, false);  // Pillow 1
+      addBox(b, 556, 52, 766, 612, 64, 802, PALETTE.white, 7, false);  // Pillow 2
+      // Bedside Nightstand on West side of bed (X: 424..468, Z: 774..816)
+      addBox(b, 424, 0, 774, 468, 48, 816, PALETTE.oak, 4, true);
+      // Spacious West Zone (133 cm wide!): NW Wardrobe (Z: 559..648) + SW Study Desk (Z: 660..792)
+      addBox(b, 340, 0, 559, 396, 215, 648, PALETTE.white, 0, true);   // 90x56 cm Wardrobe (clear left of hinge!)
+      addBox(b, 340, 70, 660, 398, 74, 792, PALETTE.oak, 4, true);     // 132x58 cm Desk
+      addBox(b, 342, 0, 662, 396, 70, 667, PALETTE.oakDk, 4, false);
+      addBox(b, 342, 0, 786, 396, 70, 791, PALETTE.oakDk, 4, false);
+      addBox(b, 346, 74, 698, 353, 108, 750, PALETTE.dark, 5, false);  // Monitor
+      addCylY(b, 422, 0, 44, 726, 16, PALETTE.sofa, 7, 12);
 
     } else {
       // Original Single-Plus Bed + Study Desk Layout
