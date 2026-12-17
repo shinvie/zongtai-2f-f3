@@ -94,7 +94,7 @@
       <button data-cam="master" class="cam-btn px-2.5 py-1 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--secondary)] transition shrink-0">主臥主浴</button>
       <button data-cam="terrace" class="cam-btn px-2.5 py-1 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--secondary)] transition shrink-0">工陽露台</button>
       <button data-cam="balcony" class="cam-btn px-2.5 py-1 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--secondary)] transition shrink-0">前陽台緩降機</button>
-      <button id="btn-theme" title="切換淺色／深色主題" class="px-2 py-1 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--secondary)] transition shrink-0">☀️</button>
+      <button id="btn-theme" title="切換淺色／深色主題" class="px-2 py-1 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--secondary)] transition shrink-0">🌙</button>
       <button id="toggle-panel-btn" class="px-2.5 py-1 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90 transition shrink-0 ml-1">圖層面板</button>
     </div>
   </header>
@@ -166,21 +166,48 @@
           </div>
         </section>
 
-        <!-- Section 1.5: Bedroom 2 Layout Switcher -->
+        <!-- Section 1.5: Bedroom 2 Layout & Door Switcher -->
         <section class="space-y-2 pt-3 border-t border-[var(--border)]">
           <div class="flex items-center justify-between">
-            <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">臥室 2 格局方案</h2>
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">臥室 2 格局方案（6 種）</h2>
             <span class="text-xs font-mono text-[var(--muted-foreground)]">289 × 261 cm</span>
           </div>
           <div class="grid grid-cols-2 gap-1.5">
-            <button data-bed2="doubleLoft" class="bed2-btn px-2 py-2 rounded-lg border text-xs font-medium transition text-center">
+            <button data-bed2="doubleLoft" class="bed2-btn px-2 py-1.5 rounded-lg border text-xs font-medium transition text-center">
               <div>雙高架床</div>
-              <div class="text-[11px] opacity-80">下書桌＋衣櫃・滑門</div>
+              <div class="text-[11px] opacity-80">下書桌衣櫃</div>
             </button>
-            <button data-bed2="single" class="bed2-btn px-2 py-2 rounded-lg border text-xs font-medium transition text-center">
+            <button data-bed2="twin" class="bed2-btn px-2 py-1.5 rounded-lg border text-xs font-medium transition text-center">
+              <div>雙單人床並排</div>
+              <div class="text-[11px] opacity-80">兩張3尺平面床</div>
+            </button>
+            <button data-bed2="bunk" class="bed2-btn px-2 py-1.5 rounded-lg border text-xs font-medium transition text-center">
+              <div>上下舖＋雙書桌</div>
+              <div class="text-[11px] opacity-80">機能最寬敞</div>
+            </button>
+            <button data-bed2="lLoft" class="bed2-btn px-2 py-1.5 rounded-lg border text-xs font-medium transition text-center">
+              <div>高低交錯 L 型</div>
+              <div class="text-[11px] opacity-80">錯層2床2桌2櫃</div>
+            </button>
+            <button data-bed2="trundle" class="bed2-btn px-2 py-1.5 rounded-lg border text-xs font-medium transition text-center">
+              <div>單床＋子母拉床</div>
+              <div class="text-[11px] opacity-80">可收合最彈性</div>
+            </button>
+            <button data-bed2="single" class="bed2-btn px-2 py-1.5 rounded-lg border text-xs font-medium transition text-center">
               <div>原單床書房</div>
-              <div class="text-[11px] opacity-80">單人床＋書桌・平開門</div>
+              <div class="text-[11px] opacity-80">單人加大＋書桌</div>
             </button>
+          </div>
+          <div class="pt-1 space-y-1">
+            <div class="flex items-center justify-between text-[11px] text-[var(--muted-foreground)]">
+              <span>臥室 2 房門形式</span>
+              <span id="bed2-door-status" class="font-medium"></span>
+            </div>
+            <div class="grid grid-cols-3 gap-1">
+              <button data-door="orig" class="door-btn px-1.5 py-1 rounded-md border text-[11px] font-medium transition">原內開門</button>
+              <button data-door="right" class="door-btn px-1.5 py-1 rounded-md border text-[11px] font-medium transition">改右開門</button>
+              <button data-door="slide" class="door-btn px-1.5 py-1 rounded-md border text-[11px] font-medium transition">改滑門</button>
+            </div>
           </div>
         </section>
 
@@ -805,7 +832,8 @@
   let state = {
     floor: 'berlin',        // berlin | munich | tile
     wallMode: 'cut',        // low (45) | cut (145) | full (285)
-    bed2Mode: 'doubleLoft', // doubleLoft | single
+    bed2Mode: 'doubleLoft', // doubleLoft | twin | bunk | lLoft | trundle | single
+    bed2Door: 'orig',       // orig (original left-hinge inward) | right (right-hinge inward) | slide (corridor sliding)
     layers: {
       furniture: true,
       beams: false,
@@ -816,6 +844,74 @@
     },
     activeRoom: 'bed2',
     autoRotate: false
+  };
+
+  const BED2_PROFILES = {
+    doubleLoft: {
+      title: '臥室 2（方案：雙高架床＋下書桌衣櫃）',
+      desc: '左右貼牆各放 1 組 100×200 cm 高架床（床下淨高 162 cm），中間留 89 cm 走道；書桌與衣櫃對角錯開，空調置於門正上方。',
+      collidesOrig: true,
+      collisionNote: '⚠️ 原內開門（迴轉半徑 78 cm，伸至 Z=635）會直接撞到左床床尾與直梯（重疊約 17–22 cm，圖中紅框標示）！',
+      bullets: [
+        '床下對角錯開：右床窗邊書桌＋靠門衣櫃，左床靠門書桌＋靠南衣櫃',
+        '空調位於房門正上方（H: 222–250 cm），沿 89 cm 中央走道送風',
+        '右床上鋪靠窗側加高安全護欄；建議將房門改「滑門」或「改右開門」解套'
+      ]
+    },
+    twin: {
+      title: '臥室 2（方案：兩張 3 尺單人床並排）',
+      desc: '左右貼牆各放 1 張標準 3 尺單人床（95×195 cm），中間留出 99 cm 寬敞走道，床尾距上牆 66 cm。',
+      collidesOrig: true,
+      collisionNote: '⚠️ 原內開門開啟 90°（至 Z=635）會打到左床床尾（Z=623，重疊約 12 cm，圖中紅框標示）！',
+      bullets: [
+        '兩張獨立平面單人床睡感最舒適、無爬梯問題，中間可放共用床頭櫃',
+        '收納空間較有限：床尾僅餘 66 cm 不宜放深衣櫃，建議靠床底抽屜或門左淺櫃',
+        '解法：改「右開門」（開進中間 99 cm 走道完全不撞）或「改滑門」'
+      ]
+    },
+    bunk: {
+      title: '臥室 2（方案：上下舖＋雙人共用大書桌）',
+      desc: '靠東牆配置 105×200 cm 雙層上下舖，左側騰出完整空間擺放 155 cm 雙人共用大書桌與兩座大衣櫃。',
+      collidesOrig: false,
+      collisionNote: '✅ 原內開門完全不卡！門片迴轉半徑（78 cm）與西側衣櫃、東側上下舖皆留有餘裕。',
+      bullets: [
+        '機能最完整：同時容納 2 張床、155 cm 雙人書桌、雙座椅與 2 座大衣櫃',
+        '2F-F3 淨高 281–285 cm 且無消防灑水頭，放上下舖空間感不壓迫',
+        '不需改門、不需動隔間，交屋後擺放現成或系統傢俱即可入住'
+      ]
+    },
+    lLoft: {
+      title: '臥室 2（方案：高低交錯 L 型雙床）',
+      desc: '東牆為矮高架床（床底 148 cm，上鋪淨高寬敞達 115 cm），南牆低床床尾與上鋪錯層交錯約 15 cm，兼顧 2 床 2 書桌 2 衣櫃！',
+      collidesOrig: false,
+      collisionNote: '✅ 原內開門完全不卡！西牆衣櫃閃開門軸，南側低床距離門片有 87 cm 寬敞緩衝。',
+      bullets: [
+        '上鋪床面僅 168 cm（比標準高架床更低更安全），上鋪坐直完全不頂頭',
+        '雙獨立書桌：東床下設書桌 1、西牆設書桌 2，搭配 2 座獨立衣櫃',
+        '兼具「獨立睡區」與「不需改門」兩大優點，空間利用率極高'
+      ]
+    },
+    trundle: {
+      title: '臥室 2（方案：單人床＋抽屜式子母拉床）',
+      desc: '靠東牆設單人床，夜間從床下抽出子床（90×180 cm）即成雙床；白天收起後全室動線最開闊。',
+      collidesOrig: false,
+      collisionNote: '✅ 原內開門完全不卡！即便子床完全拉出（Z: 638–818），門片開啟（至 Z=635）仍可順利閃過。',
+      bullets: [
+        '平時收起子床即擁有超大活動地坪，適合幼童遊戲或偶爾雙人留宿',
+        '西牆完整 130 cm 書桌＋北牆 120 cm 頂天衣櫃，不需更動原房門',
+        '提醒：子床拉出時會佔用中央走道，睡前需先將書桌椅靠攏'
+      ]
+    },
+    single: {
+      title: '臥室 2（原單床書房配置）',
+      desc: '單人加大床（115×190 cm）＋西牆書桌＋東北角衣櫃的標準單人房／書房配置。',
+      collidesOrig: false,
+      collisionNote: '✅ 原內開門完全不卡，動線最寬敞單純。',
+      bullets: [
+        '空調位於房門正上方，送風均勻涵蓋書桌與床位',
+        '三面皆為乾式輕隔間，未來若需擴充或改開放書房彈性最高'
+      ]
+    }
   };
 
   const wallHeightMap = { low: 45, cut: 145, full: 285 };
@@ -1043,19 +1139,51 @@
     // Bedroom 2 Walls (X: 328..338 West, X: 627..637 East, Z: 547..557 North with 90cm door X: 399..490)
     addBox(b, 328, 0, 547, 338, H, 819, PALETTE.inWall, 0, true);
     addBox(b, 627, 0, 547, 637, H, 819, PALETTE.inWall, 0, true);
-    if (state.bed2Mode === 'doubleLoft') {
-      // Sliding door on corridor side so door swing never clips the left loft bed!
-      addBox(b, 338, 0, 547, 399, H, 557, PALETTE.inWall, 0, true);
-      addBox(b, 490, 0, 547, 627, H, 557, PALETTE.inWall, 0, true);
-      if (H > 210) addBox(b, 399, 210, 547, 490, H, 557, PALETTE.inWall, 0, true);
-      const sdH = Math.min(208, H);
-      addBox(b, 399, 0, 546, 402, sdH, 558, PALETTE.oakDk, 4, false);
-      addBox(b, 487, 0, 546, 490, sdH, 558, PALETTE.oakDk, 4, false);
-      // Sliding door top rail + open door leaf parked on corridor side (X: 486..572)
-      addBox(b, 396, sdH, 541, 578, sdH+4, 547, PALETTE.metal, 0, false);
-      addBox(b, 488, 0, 542, 574, sdH, 546, PALETTE.oak, 4, true);
+    addBox(b, 338, 0, 547, 399, H, 557, PALETTE.inWall, 0, true);
+    addBox(b, 490, 0, 547, 627, H, 557, PALETTE.inWall, 0, true);
+    if (H > 210) addBox(b, 399, 210, 547, 490, H, 557, PALETTE.inWall, 0, true);
+    const b2DoorH = Math.min(208, H);
+    addBox(b, 399, 0, 546, 402, b2DoorH, 558, PALETTE.oakDk, 4, false);
+    addBox(b, 487, 0, 546, 490, b2DoorH, 558, PALETTE.oakDk, 4, false);
+
+    // Helper: Quarter-circle door-swing arc fan on floor (shows exact 78cm swing clearance!)
+    const addDoorArcFan = (hx, hz, rCm, startRad, endRad, col, lineCol) => {
+      const segs = 18;
+      const yW = 2.5 / 100;
+      const c = toW(hx, 2.5, hz);
+      for (let i = 0; i < segs; i++) {
+        const a0 = startRad + (endRad - startRad) * (i / segs);
+        const a1 = startRad + (endRad - startRad) * ((i + 1) / segs);
+        const p0 = toW(hx + Math.cos(a0) * rCm, 2.5, hz + Math.sin(a0) * rCm);
+        const p1 = toW(hx + Math.cos(a1) * rCm, 2.5, hz + Math.sin(a1) * rCm);
+        pushTri(b.transparent, c, p0, p1, [0, 1, 0], col, 6);
+        b.lines.push(p0[0], yW+0.004, p0[2], lineCol[0], lineCol[1], lineCol[2], lineCol[3],
+                     p1[0], yW+0.004, p1[2], lineCol[0], lineCol[1], lineCol[2], lineCol[3]);
+      }
+    };
+
+    const bed2Collides = state.bed2Door === 'orig' && BED2_PROFILES[state.bed2Mode].collidesOrig;
+    if (state.bed2Door === 'slide') {
+      // Corridor-side sliding door (zero inward swing)
+      addBox(b, 396, b2DoorH, 541, 578, b2DoorH+4, 547, PALETTE.metal, 0, false);
+      addBox(b, 488, 0, 542, 574, b2DoorH, 546, PALETTE.oak, 4, true);
+    } else if (state.bed2Door === 'right') {
+      // Reversed hinge on RIGHT (X=486, Z=557) swinging inward into center aisle (X: 484..488, Z: 557..635)
+      addBox(b, 483, 0, 557, 487, b2DoorH, 635, PALETTE.oak, 4, true);
+      addDoorArcFan(486, 557, 78, Math.PI * 0.5, Math.PI, [0.15, 0.78, 0.45, 0.22], [0.10, 0.65, 0.35, 0.85]);
     } else {
-      addDoorWallX(b, 338, 627, 547, 557, 399, 490, H, PALETTE.inWall, 1);
+      // ORIGINAL builder inward left-hinge door (hinge at X=403, Z=557, full 78cm leaf swinging down to Z=635!)
+      const doorCol = bed2Collides ? [0.90, 0.26, 0.22, 1] : PALETTE.oak;
+      addBox(b, 402, 0, 557, 406, b2DoorH, 635, doorCol, 4, true);
+      if (bed2Collides) {
+        addDoorArcFan(403, 557, 78, 0, Math.PI * 0.5, [0.95, 0.22, 0.18, 0.34], [0.95, 0.18, 0.15, 0.95]);
+        // Glowing 3D red collision box showing exact overlap with left bed / ladder!
+        const hitZ1 = state.bed2Mode === 'doubleLoft' ? 613 : 622;
+        const hitH  = state.bed2Mode === 'doubleLoft' ? Math.min(212, H + 12) : 62;
+        addBox(b, 398, 2, hitZ1, 440, hitH, 636, [0.96, 0.16, 0.14, 0.36], 6, true, [1.0, 0.12, 0.10, 0.98]);
+      } else {
+        addDoorArcFan(403, 557, 78, 0, Math.PI * 0.5, [0.15, 0.78, 0.45, 0.22], [0.10, 0.65, 0.35, 0.85]);
+      }
     }
 
     // 6. Emergency Fire Escape Descender (緩降機) on Front Balcony (Always visible as building fixture!)
@@ -1259,6 +1387,126 @@
       // Right Wardrobe (North side, W: 76 x D: 60 x H: 158 cm)
       addBox(b, 565, 0, 624, 625, 158, 700, PALETTE.white, 0, true);
       addBox(b, 563, 58, 658, 565, 106, 662, PALETTE.oakDk, 4, false);
+
+    } else if (state.bed2Mode === 'twin') {
+      // ---- OPTION 1: TWO 3-FT SINGLE BEDS SIDE BY SIDE (95x195 cm each, 99 cm center aisle) ----
+      // Left Single Bed (X: 339..434, Z: 623..818 — note: original door at Z=635 overlaps foot by 12 cm!)
+      addBox(b, 339, 0, 808, 434, 96, 818, PALETTE.oak, 4, true);
+      addBox(b, 339, 12, 623, 434, 34, 808, PALETTE.oak, 4, true);
+      addBox(b, 342, 34, 626, 431, 50, 805, PALETTE.bed1, 7, false);
+      addBox(b, 341, 46, 625, 432, 53, 742, PALETTE.bed2, 7, true);
+      addBox(b, 355, 50, 764, 418, 62, 800, PALETTE.white, 7, false);
+      // Right Single Bed (X: 532..627, Z: 623..818)
+      addBox(b, 532, 0, 808, 627, 96, 818, PALETTE.oak, 4, true);
+      addBox(b, 532, 12, 623, 627, 34, 808, PALETTE.oak, 4, true);
+      addBox(b, 535, 34, 626, 624, 50, 805, PALETTE.bed1, 7, false);
+      addBox(b, 534, 46, 625, 625, 53, 742, PALETTE.bed3, 7, true);
+      addBox(b, 548, 50, 764, 611, 62, 800, PALETTE.white, 7, false);
+      // Shared Center Nightstand (in 99 cm aisle, X: 460..506, Z: 774..816)
+      addBox(b, 460, 0, 774, 506, 48, 816, PALETTE.oak, 4, true);
+      // Shallow Storage Wardrobe on North-East wall (X: 505..625, Z: 559..599, shallow 40 cm sliding cabinet)
+      addBox(b, 505, 0, 559, 625, 210, 599, PALETTE.white, 0, true);
+
+    } else if (state.bed2Mode === 'bunk') {
+      // ---- OPTION 2A: BUNK BED + 155cm SHARED DOUBLE DESK + 2 WARDROBES (ZERO DOOR COLLISION!) ----
+      // Bunk Bed along East wall (X: 522..627, Z: 618..818 — 105x200 cm)
+      const bx1 = 522, bx2 = 627, bz1 = 618, bz2 = 818, p = 6;
+      addBox(b, bx1, 0, bz1, bx1+p, 198, bz1+p, PALETTE.oakDk, 4, true);
+      addBox(b, bx2-p, 0, bz1, bx2, 198, bz1+p, PALETTE.oakDk, 4, true);
+      addBox(b, bx1, 0, bz2-p, bx1+p, 198, bz2, PALETTE.oakDk, 4, true);
+      addBox(b, bx2-p, 0, bz2-p, bx2, 198, bz2, PALETTE.oakDk, 4, true);
+      // Lower Bunk (Y: 20..48)
+      addBox(b, bx1, 18, bz1, bx2, 32, bz2, PALETTE.oak, 4, true);
+      addBox(b, bx1+4, 32, bz1+4, bx2-4, 48, bz2-4, PALETTE.bed1, 7, false);
+      addBox(b, bx1+3, 44, bz1+4, bx2-3, 50, bz2-65, PALETTE.bed2, 7, true);
+      addBox(b, bx1+20, 48, bz2-42, bx2-20, 58, bz2-8, PALETTE.white, 7, false);
+      // Upper Bunk (Y: 140..168, generous 115 cm ceiling headroom!)
+      addBox(b, bx1, 138, bz1, bx2, 148, bz2, PALETTE.oak, 4, true);
+      addBox(b, bx1+4, 148, bz1+4, bx2-4, 162, bz2-4, PALETTE.bed1, 7, false);
+      addBox(b, bx1+3, 158, bz1+4, bx2-3, 165, bz2-65, PALETTE.bed3, 7, true);
+      addBox(b, bx1+20, 162, bz2-42, bx2-20, 172, bz2-8, PALETTE.white, 7, false);
+      // Upper safety guardrails + window panel
+      addBox(b, bx1, 192, bz1+42, bx1+4, 197, bz2, PALETTE.oak, 4, true);
+      addBox(b, bx1, 168, bz1+42, bx1+4, 173, bz2, PALETTE.oak, 4, false);
+      addBox(b, bx1, 148, bz2-4, bx2, 204, bz2, PALETTE.oak, 4, true);
+      // Vertical ladder at North end
+      addBox(b, bx1+4, 0, bz1-5, bx1+8, 192, bz1, PALETTE.oakDk, 4, false);
+      addBox(b, bx1+38, 0, bz1-5, bx1+42, 192, bz1, PALETTE.oakDk, 4, false);
+      for (let ry = 30; ry <= 145; ry += 28) {
+        addBox(b, bx1+8, ry, bz1-5, bx1+38, ry+3.5, bz1, PALETTE.oak, 4, false);
+      }
+      // 155cm Shared Double Study Desk along West wall (X: 340..400, Z: 656..814)
+      addBox(b, 340, 70, 656, 400, 74, 814, PALETTE.oak, 4, true);
+      addBox(b, 342, 0, 658, 398, 70, 663, PALETTE.oakDk, 4, false);
+      addBox(b, 342, 0, 733, 398, 70, 738, PALETTE.oakDk, 4, false);
+      addBox(b, 342, 0, 808, 398, 70, 813, PALETTE.oakDk, 4, false);
+      addCylY(b, 422, 0, 44, 696, 16, PALETTE.sofa, 7, 12); // Chair 1
+      addCylY(b, 422, 0, 44, 774, 16, PALETTE.sofa, 7, 12); // Chair 2
+      // 2 Full-height Wardrobes (West-North X: 340..396, Z: 559..650 + North-East X: 505..625, Z: 559..615)
+      addBox(b, 340, 0, 559, 396, 215, 650, PALETTE.white, 0, true);
+      addBox(b, 505, 0, 559, 625, 215, 615, PALETTE.white, 0, true);
+
+    } else if (state.bed2Mode === 'lLoft') {
+      // ---- OPTION 2B: STAGGERED L-SHAPED LOFT + LOW BED (ZERO DOOR COLLISION!) ----
+      // Upper Loft Bed along East wall (X: 527..627, Z: 618..818, lower loft deck 148..158, mattress 158..170 -> 113cm headroom!)
+      const lx1 = 527, lx2 = 627, lz1 = 618, lz2 = 818, p = 6;
+      addBox(b, lx1, 0, lz1, lx1+p, 206, lz1+p, PALETTE.oakDk, 4, true);
+      addBox(b, lx2-p, 0, lz1, lx2, 206, lz1+p, PALETTE.oakDk, 4, true);
+      addBox(b, lx1, 0, lz2-p, lx1+p, 206, lz2, PALETTE.oakDk, 4, true);
+      addBox(b, lx2-p, 0, lz2-p, lx2, 206, lz2, PALETTE.oakDk, 4, true);
+      addBox(b, lx1, 148, lz1, lx2, 158, lz2, PALETTE.oak, 4, true);
+      addBox(b, lx1+4, 158, lz1+4, lx2-4, 170, lz2-4, PALETTE.bed1, 7, false);
+      addBox(b, lx1+3, 166, lz1+4, lx2-3, 173, lz2-64, PALETTE.bed3, 7, true);
+      addBox(b, lx1+18, 170, lz2-42, lx2-18, 181, lz2-8, PALETTE.white, 7, false);
+      addBox(b, lx1, 200, lz1+42, lx1+4, 205, lz2, PALETTE.oak, 4, true);
+      addBox(b, lx1, 176, lz1+42, lx1+4, 181, lz2, PALETTE.oak, 4, false);
+      addBox(b, lx1, 158, lz2-4, lx2, 212, lz2, PALETTE.oak, 4, true);
+      // Ladder on North footboard
+      addBox(b, lx1+4, 0, lz1-5, lx1+8, 200, lz1, PALETTE.oakDk, 4, false);
+      addBox(b, lx1+38, 0, lz1-5, lx1+42, 200, lz1, PALETTE.oakDk, 4, false);
+      for (let ry = 30; ry <= 152; ry += 30) {
+        addBox(b, lx1+8, ry, lz1-5, lx1+38, ry+3.5, lz1, PALETTE.oak, 4, false);
+      }
+      // Lower Bed along South wall East-West (X: 342..542, Z: 722..817 — overlaps under loft corner by 15cm, 87cm clear of door!)
+      addBox(b, 342, 0, 722, 352, 92, 817, PALETTE.oak, 4, true);      // Headboard West
+      addBox(b, 352, 12, 722, 542, 32, 817, PALETTE.oak, 4, true);
+      addBox(b, 354, 32, 725, 539, 48, 814, PALETTE.bed1, 7, false);
+      addBox(b, 405, 44, 724, 540, 51, 815, PALETTE.bed2, 7, true);
+      addBox(b, 358, 48, 738, 394, 59, 801, PALETTE.white, 7, false);
+      // Desk 1 tucked under Upper Loft North half (X: 565..625, Z: 622..718)
+      addBox(b, 565, 70, 622, 625, 74, 718, PALETTE.oak, 4, true);
+      addBox(b, 567, 0, 624, 623, 70, 629, PALETTE.oakDk, 4, false);
+      addBox(b, 567, 0, 712, 623, 70, 717, PALETTE.oakDk, 4, false);
+      addCylY(b, 545, 0, 44, 670, 15, PALETTE.sofa, 7, 12);
+      // Desk 2 along West wall (X: 340..396, Z: 638..718) + 2 Wardrobes
+      addBox(b, 340, 70, 638, 396, 74, 718, PALETTE.oak, 4, true);
+      addBox(b, 342, 0, 640, 394, 70, 645, PALETTE.oakDk, 4, false);
+      addBox(b, 342, 0, 712, 394, 70, 717, PALETTE.oakDk, 4, false);
+      addCylY(b, 418, 0, 44, 678, 15, PALETTE.sofa, 7, 12);
+      addBox(b, 340, 0, 559, 396, 215, 634, PALETTE.white, 0, true); // Wardrobe 1 (clear left of door hinge!)
+      addBox(b, 505, 0, 559, 625, 215, 615, PALETTE.white, 0, true); // Wardrobe 2 (clear right of door!)
+
+    } else if (state.bed2Mode === 'trundle') {
+      // ---- OPTION 3: SINGLE BED + PULL-OUT TRUNDLE BED (ZERO DOOR COLLISION!) ----
+      // Main Bed along East wall (X: 525..626, Z: 620..817)
+      addBox(b, 525, 0, 807, 626, 98, 817, PALETTE.oak, 4, true);
+      addBox(b, 525, 34, 620, 626, 48, 807, PALETTE.oak, 4, true);
+      addBox(b, 525, 0, 620, 626, 34, 626, PALETTE.oakDk, 4, false);
+      addBox(b, 528, 48, 624, 623, 64, 804, PALETTE.bed1, 7, false);
+      addBox(b, 527, 60, 623, 624, 67, 744, PALETTE.bed2, 7, true);
+      addBox(b, 545, 64, 766, 608, 75, 800, PALETTE.white, 7, false);
+      // Pull-out Trundle Bed rolled out to the West (X: 432..524, Z: 638..816 — 3cm clear of Z=635 door swing!)
+      addBox(b, 432, 4, 638, 524, 18, 816, PALETTE.oak, 4, true);
+      addBox(b, 435, 18, 641, 521, 31, 813, PALETTE.bed1, 7, false);
+      addBox(b, 434, 28, 640, 522, 34, 755, PALETTE.bed3, 7, true);
+      addBox(b, 450, 31, 775, 506, 40, 808, PALETTE.white, 7, false);
+      // West Desk + North-East Wardrobe
+      addBox(b, 340, 70, 665, 396, 74, 795, PALETTE.oak, 4, true);
+      addBox(b, 342, 0, 668, 394, 70, 673, PALETTE.oakDk, 4, false);
+      addBox(b, 342, 0, 788, 394, 70, 793, PALETTE.oakDk, 4, false);
+      addCylY(b, 412, 0, 44, 730, 15, PALETTE.sofa, 7, 12);
+      addBox(b, 505, 0, 559, 625, 215, 616, PALETTE.white, 0, true);
+
     } else {
       // Original Single-Plus Bed + Study Desk Layout
       addBox(b, 505, 0, 806, 625, 96, 816, PALETTE.oak, 4, true);
@@ -1713,7 +1961,25 @@
     updateAutoRotateBtn();
   });
 
-  // Bedroom 2 layout mode buttons
+  // Bedroom 2 layout & door mode buttons
+  function syncBed2RoomInfo() {
+    const prof = BED2_PROFILES[state.bed2Mode];
+    const bed2Room = ROOMS.find(r => r.id === 'bed2');
+    bed2Room.name = prof.title;
+    bed2Room.desc = prof.desc;
+    const doorMsg = state.bed2Door === 'orig'
+      ? prof.collisionNote
+      : (state.bed2Door === 'slide' ? '✅ 已改為走道側橫移滑門，完全消除門片迴轉干涉。' : '✅ 已改為右側鉸鏈往中央走道內開，閃過左側床尾。');
+    bed2Room.bullets = [doorMsg, ...prof.bullets];
+
+    const badge = document.getElementById('bed2-door-status');
+    if (badge) {
+      const collides = state.bed2Door === 'orig' && prof.collidesOrig;
+      badge.textContent = collides ? '⚠️ 卡床干涉' : '✅ 開門順暢';
+      badge.style.color = collides ? '#ef4444' : '#10b981';
+    }
+  }
+
   function syncBed2UI() {
     document.querySelectorAll('.bed2-btn').forEach(btn => {
       const on = btn.dataset.bed2 === state.bed2Mode;
@@ -1724,12 +1990,32 @@
       btn.classList.toggle('bg-[var(--background)]', !on);
       btn.classList.toggle('text-[var(--foreground)]', !on);
     });
+    document.querySelectorAll('.door-btn').forEach(btn => {
+      const on = btn.dataset.door === state.bed2Door;
+      btn.classList.toggle('border-[var(--primary)]', on);
+      btn.classList.toggle('bg-[var(--primary)]', on);
+      btn.classList.toggle('text-[var(--primary-foreground)]', on);
+      btn.classList.toggle('border-[var(--border)]', !on);
+      btn.classList.toggle('bg-[var(--background)]', !on);
+      btn.classList.toggle('text-[var(--foreground)]', !on);
+    });
+    syncBed2RoomInfo();
   }
+
   document.querySelectorAll('.bed2-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       state.bed2Mode = btn.dataset.bed2;
       batches.structure = buildStructureBatch(state.wallMode);
       batches.furniture = buildFurnitureBatch();
+      syncBed2UI();
+      selectRoom('bed2');
+    });
+  });
+
+  document.querySelectorAll('.door-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.bed2Door = btn.dataset.door;
+      batches.structure = buildStructureBatch(state.wallMode);
       syncBed2UI();
       selectRoom('bed2');
     });
