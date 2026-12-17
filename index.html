@@ -313,13 +313,13 @@
     },
     {
       id: 'master', name: '主臥室', short: '主臥室', dims: '302 × 363 cm', area: '3.3 坪',
-      center: [790, 95, 635], cam: { az: 0.65, el: 0.52, dist: 6.5, target: [2.5, 0.9, 1.5] },
-      desc: '位於東南側（圖面右下），方正寬敞可擺放 Queen Size 雙人床、整面衣櫃及梳妝台，內接主衛浴。',
+      center: [790, 95, 635], cam: { az: 0.42, el: 0.50, dist: 6.2, target: [2.4, 0.95, 1.55] },
+      desc: '床頭靠西側（臥室 2 隔間牆）、正對東外側「雙高衣櫃＋中段矮櫃與 32 吋電視」；南側窗下配置矮櫃，靠門北側擺放按摩椅。',
       bullets: [
-        '主臥冷氣：CS-RX28JA2（2.8 kW），排水位於上方靠主浴側，距室外機較遠',
-        '靠窗牆面配有緊急求救按鈕（H:120）與 2F 防盜磁簧',
-        '門口與床頭規劃雙切開關（S3），右側牆配 TV＋網路(C)',
-        '與臥室 2 之間為乾式輕隔間，壁掛電視建議加強木作背板'
+        '雙人床靠臥室 2 側牆（X: 639–830），床尾距中段電視矮櫃約 62 cm',
+        '東外側整面收納：兩側高衣櫃（122 / 104 cm）＋中段矮櫃與 32 吋電視（正對 TV/C 插座）',
+        '南側窗下配 42 cm 深矮櫃（H: 54 cm，不擋 75 cm 窗台採光）；靠門北側配按摩椅',
+        '主臥冷氣：CS-RX28JA2（2.8 kW）置於北側靠主浴牆；靠窗配緊急求救鈕與防盜磁簧'
       ]
     },
     {
@@ -1281,24 +1281,42 @@
     addBox(b, 168, 0, 160, 234, 178, 234, [0.78, 0.80, 0.82, 1], 5, true);
 
     // ---- MASTER BEDROOM (主臥室) ----
-    // Queen Size Bed (headboard against East wall X: 740..936, Z: 525..685)
-    addBox(b, 926, 0, 515, 937, 108, 695, PALETTE.oak, 4, true);    // Headboard
-    addBox(b, 742, 12, 525, 926, 36, 685, PALETTE.oak, 4, true);    // Bed frame
-    addBox(b, 746, 36, 529, 924, 56, 681, PALETTE.bed1, 7, false);  // Mattress
-    addBox(b, 744, 52, 527, 868, 59, 683, PALETTE.bed2, 7, true);   // Duvet blanket
-    addBox(b, 882, 56, 540, 920, 68, 598, PALETTE.white, 7, false); // Pillow 1
-    addBox(b, 882, 56, 612, 920, 68, 670, PALETTE.white, 7, false); // Pillow 2
-    // Twin Nightstands
-    addBox(b, 892, 0, 472, 936, 48, 512, PALETTE.oak, 4, true);
-    addBox(b, 892, 0, 698, 936, 48, 738, PALETTE.oak, 4, true);
-    // Floor-to-ceiling Wardrobe (along West wall X: 639..699, Z: 555..785)
-    addBox(b, 639, 0, 558, 699, 220, 795, PALETTE.white, 0, true);
-    addBox(b, 698, 0, 558, 700, 220, 636, PALETTE.oak, 4, false);   // Accent oak panel
-    // Vanity Desk under South Window (X: 745..855, Z: 765..815)
-    addBox(b, 745, 70, 765, 855, 74, 815, PALETTE.oak, 4, true);
-    addBox(b, 748, 0, 768, 753, 70, 812, PALETTE.oakDk, 4, false);
-    addBox(b, 847, 0, 768, 852, 70, 812, PALETTE.oakDk, 4, false);
-    addCylY(b, 800, 0, 44, 746, 16, PALETTE.sofa, 7, 12);
+    // 1. Queen Size Bed against West wall (near Bedroom 2: X: 639..830, Z: 588..748, facing East TV)
+    addBox(b, 639, 0, 582, 649, 108, 754, PALETTE.oak, 4, true);     // Headboard (West wall near Bed 2)
+    addBox(b, 649, 12, 588, 830, 36, 748, PALETTE.oak, 4, true);     // Bed frame
+    addBox(b, 651, 36, 591, 827, 56, 745, PALETTE.bed1, 7, false);   // Mattress
+    addBox(b, 706, 52, 589, 829, 59, 747, PALETTE.bed2, 7, true);    // Duvet blanket
+    addBox(b, 654, 56, 602, 692, 68, 660, PALETTE.white, 7, false);  // Pillow 1
+    addBox(b, 654, 56, 676, 692, 68, 734, PALETTE.white, 7, false);  // Pillow 2
+
+    // 2. Low Window Cabinet along South window wall (X: 640..878, Z: 775..817, H: 54 cm < 75 cm sill)
+    addBox(b, 640, 0, 775, 878, 50, 817, PALETTE.white, 0, true);
+    addBox(b, 640, 50, 774, 878, 54, 817, PALETTE.oak, 4, true);
+
+    // 3. Massage Chair near Master Bedroom Door (North side X: 720..804, Z: 466..558, facing South-East)
+    const chairCol = [0.46, 0.39, 0.34, 1];      // Warm espresso-taupe leather
+    const chairPad = [0.56, 0.49, 0.43, 1];      // Soft cushioned inner pad
+    addBox(b, 720, 0, 466, 804, 34, 536, chairCol, 7, true);         // Base body
+    addBox(b, 726, 34, 466, 798, 104, 492, chairCol, 7, true);       // Reclined tall backrest
+    addBox(b, 732, 42, 490, 792, 98, 500, chairPad, 7, false);       // Back cushion
+    addBox(b, 730, 34, 496, 794, 46, 536, chairPad, 7, false);       // Seat cushion
+    addBox(b, 720, 34, 474, 734, 68, 536, chairCol, 7, true);        // West armrest
+    addBox(b, 790, 34, 474, 804, 68, 536, chairCol, 7, true);        // East armrest
+    addBox(b, 728, 10, 536, 796, 40, 560, chairCol, 7, true);        // Leg-rest / ottoman massager
+
+    // 4. Outer East Wall Unit (X: 882..938, Z: 466..816): Tall Wardrobe + Middle Low TV Console + 32" TV + Tall Wardrobe
+    // North Tall Wardrobe (Z: 466..588, W: 122 x D: 56 x H: 220 cm)
+    addBox(b, 882, 0, 466, 938, 220, 588, PALETTE.white, 0, true);
+    addBox(b, 880, 0, 526, 882, 220, 588, PALETTE.oak, 4, false);    // Accent oak door leaf
+    // Middle Low TV Console (Z: 588..712, W: 124 x D: 46 x H: 52 cm)
+    addBox(b, 892, 0, 588, 938, 48, 712, PALETTE.white, 0, true);
+    addBox(b, 890, 48, 588, 938, 52, 712, PALETTE.oak, 4, true);
+    // 32" TV on top of Middle Low Console (73 cm wide x 44 cm tall, facing West toward Bed)
+    addBox(b, 912, 52, 634, 924, 58, 666, PALETTE.dark, 0, false);   // TV stand base
+    addBox(b, 916, 58, 614, 922, 102, 687, PALETTE.dark, 5, true);   // 32" TV screen (73x44 cm)
+    // South Tall Wardrobe (Z: 712..816, W: 104 x D: 56 x H: 220 cm)
+    addBox(b, 882, 0, 712, 938, 220, 816, PALETTE.white, 0, true);
+    addBox(b, 880, 0, 712, 882, 220, 764, PALETTE.oak, 4, false);    // Accent oak door leaf
 
     // ---- BEDROOM 1 (臥室 1 — 6×6 尺加大雙人床靠北側窗戶，床頭靠東牆) ----
     // 6x6 King Bed (182x182 cm mattress, ~192x184 cm with frame; against North window wall Z: 181..365, headboard East X: 818..828)
