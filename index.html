@@ -187,7 +187,7 @@
             </button>
             <button data-bed2="lLoft" class="bed2-btn px-2 py-1.5 rounded-lg border text-xs font-medium transition text-center">
               <div>高低交錯 L 型</div>
-              <div class="text-[11px] opacity-80">錯層2床2桌2櫃</div>
+              <div class="text-[11px] opacity-80">沿用3.5尺＋高架</div>
             </button>
             <button data-bed2="trundle" class="bed2-btn px-2 py-1.5 rounded-lg border text-xs font-medium transition text-center">
               <div>單床＋子母拉床</div>
@@ -832,7 +832,7 @@
   let state = {
     floor: 'berlin',        // berlin | munich | tile
     wallMode: 'cut',        // low (45) | cut (145) | full (285)
-    bed2Mode: 'doubleLoft', // doubleLoft | twin | bunk | lLoft | trundle | single
+    bed2Mode: 'lLoft',      // doubleLoft | twin | bunk | lLoft | trundle | single
     bed2Door: 'orig',       // orig (original left-hinge inward) | right (right-hinge inward) | slide (corridor sliding)
     layers: {
       furniture: true,
@@ -882,14 +882,14 @@
       ]
     },
     lLoft: {
-      title: '臥室 2（方案：高低交錯 L 型雙床）',
-      desc: '東牆為矮高架床（床底 148 cm，上鋪淨高寬敞達 115 cm），南牆低床床尾與上鋪錯層交錯約 15 cm，兼顧 2 床 2 書桌 2 衣櫃！',
+      title: '臥室 2（高低交錯 L 型：沿用 3.5 尺單人加大）',
+      desc: '直接沿用您現有的 3.5 尺單人加大床（112×198 cm）靠南牆橫放，搭配東南角四柱開放式高架床（100×200 cm）；下床床尾從兩根床柱間穿過交錯僅 11 cm，完全不撞柱、不卡原門！',
       collidesOrig: false,
-      collisionNote: '✅ 原內開門完全不卡！西牆衣櫃閃開門軸，南側低床距離門片有 87 cm 寬敞緩衝。',
+      collisionNote: '✅ 原內開門完全不卡！下床距開啟 90° 的門片留有 65 cm 寬敞緩衝，且四柱開放式床架讓 3.5 尺床尾無干涉穿入。',
       bullets: [
-        '上鋪床面僅 168 cm（比標準高架床更低更安全），上鋪坐直完全不頂頭',
-        '雙獨立書桌：東床下設書桌 1、西牆設書桌 2，搭配 2 座獨立衣櫃',
-        '兼具「獨立睡區」與「不需改門」兩大優點，空間利用率極高'
+        '沿用現有 3.5 尺單人加大床（Z: 700–812, X: 340–538），床頭靠西牆、頭頂全開放不壓迫',
+        '東南角四柱開放高架床（床底 148 cm、上鋪淨高 ~113 cm），靠窗端加高安全護板',
+        '保留東北角 120 cm 大衣櫃＋西牆 135 cm 書桌＋床下副書桌，免換滑門保有最佳隔音氣密'
       ]
     },
     trundle: {
@@ -1469,8 +1469,8 @@
       addBox(b, 505, 0, 559, 625, 215, 615, PALETTE.white, 0, true);
 
     } else if (state.bed2Mode === 'lLoft') {
-      // ---- OPTION 2B: STAGGERED L-SHAPED LOFT + LOW BED (ZERO DOOR COLLISION!) ----
-      // Upper Loft Bed along East wall (X: 527..627, Z: 618..818, lower loft deck 148..158, mattress 158..170 -> 113cm headroom!)
+      // ---- OPTION 2B: STAGGERED L-SHAPED LOFT + EXISTING 3.5-FT SINGLE-PLUS BED (ZERO DOOR & ZERO POST COLLISION!) ----
+      // 1. Open 4-Post Loft Bed in South-East corner (X: 527..627, Z: 618..818; posts at Z=618 and Z=812 leave 188cm clear span!)
       const lx1 = 527, lx2 = 627, lz1 = 618, lz2 = 818, p = 6;
       addBox(b, lx1, 0, lz1, lx1+p, 206, lz1+p, PALETTE.oakDk, 4, true);
       addBox(b, lx2-p, 0, lz1, lx2, 206, lz1+p, PALETTE.oakDk, 4, true);
@@ -1482,31 +1482,35 @@
       addBox(b, lx1+18, 170, lz2-42, lx2-18, 181, lz2-8, PALETTE.white, 7, false);
       addBox(b, lx1, 200, lz1+42, lx1+4, 205, lz2, PALETTE.oak, 4, true);
       addBox(b, lx1, 176, lz1+42, lx1+4, 181, lz2, PALETTE.oak, 4, false);
-      addBox(b, lx1, 158, lz2-4, lx2, 212, lz2, PALETTE.oak, 4, true);
+      addBox(b, lx1, 158, lz2-4, lx2, 212, lz2, PALETTE.oak, 4, true); // High window safety panel
       // Ladder on North footboard
       addBox(b, lx1+4, 0, lz1-5, lx1+8, 200, lz1, PALETTE.oakDk, 4, false);
       addBox(b, lx1+38, 0, lz1-5, lx1+42, 200, lz1, PALETTE.oakDk, 4, false);
       for (let ry = 30; ry <= 152; ry += 30) {
         addBox(b, lx1+8, ry, lz1-5, lx1+38, ry+3.5, lz1, PALETTE.oak, 4, false);
       }
-      // Lower Bed along South wall East-West (X: 342..542, Z: 722..817 — overlaps under loft corner by 15cm, 87cm clear of door!)
-      addBox(b, 342, 0, 722, 352, 92, 817, PALETTE.oak, 4, true);      // Headboard West
-      addBox(b, 352, 12, 722, 542, 32, 817, PALETTE.oak, 4, true);
-      addBox(b, 354, 32, 725, 539, 48, 814, PALETTE.bed1, 7, false);
-      addBox(b, 405, 44, 724, 540, 51, 815, PALETTE.bed2, 7, true);
-      addBox(b, 358, 48, 738, 394, 59, 801, PALETTE.white, 7, false);
-      // Desk 1 tucked under Upper Loft North half (X: 565..625, Z: 622..718)
-      addBox(b, 565, 70, 622, 625, 74, 718, PALETTE.oak, 4, true);
+
+      // 2. Existing 3.5-ft Single-Plus Bed (112 x 198 cm: X: 340..538, Z: 700..812)
+      // Passes cleanly BETWEEN the loft bed's NW (Z=624) and SW (Z=812) posts, 65 cm clear of Z=635 original door!
+      addBox(b, 340, 0, 700, 350, 94, 812, PALETTE.oak, 4, true);      // West Headboard (112 cm wide)
+      addBox(b, 350, 12, 700, 538, 32, 812, PALETTE.oak, 4, true);     // Frame (total 198 cm long; foot overlaps loft by 11 cm)
+      addBox(b, 352, 32, 703, 535, 50, 809, PALETTE.bed1, 7, false);   // 3.5-ft Mattress (106 x 188 cm)
+      addBox(b, 405, 45, 702, 536, 52, 810, PALETTE.bed2, 7, true);    // Warm oat duvet
+      addBox(b, 356, 50, 722, 394, 62, 790, PALETTE.white, 7, false);  // Wide pillow
+
+      // 3. Large 120 cm Wardrobe at North-East (X: 505..625, Z: 559..615, clear right of door!)
+      addBox(b, 505, 0, 559, 625, 215, 615, PALETTE.white, 0, true);
+      // 4. Desk 1 tucked under Upper Loft North open section (X: 565..625, Z: 622..696)
+      addBox(b, 565, 70, 622, 625, 74, 696, PALETTE.oak, 4, true);
       addBox(b, 567, 0, 624, 623, 70, 629, PALETTE.oakDk, 4, false);
-      addBox(b, 567, 0, 712, 623, 70, 717, PALETTE.oakDk, 4, false);
-      addCylY(b, 545, 0, 44, 670, 15, PALETTE.sofa, 7, 12);
-      // Desk 2 along West wall (X: 340..396, Z: 638..718) + 2 Wardrobes
-      addBox(b, 340, 70, 638, 396, 74, 718, PALETTE.oak, 4, true);
-      addBox(b, 342, 0, 640, 394, 70, 645, PALETTE.oakDk, 4, false);
-      addBox(b, 342, 0, 712, 394, 70, 717, PALETTE.oakDk, 4, false);
-      addCylY(b, 418, 0, 44, 678, 15, PALETTE.sofa, 7, 12);
-      addBox(b, 340, 0, 559, 396, 215, 634, PALETTE.white, 0, true); // Wardrobe 1 (clear left of door hinge!)
-      addBox(b, 505, 0, 559, 625, 215, 615, PALETTE.white, 0, true); // Wardrobe 2 (clear right of door!)
+      addBox(b, 567, 0, 690, 623, 70, 695, PALETTE.oakDk, 4, false);
+      addCylY(b, 545, 0, 44, 659, 15, PALETTE.sofa, 7, 12);
+      // 5. Desk 2 (135 cm long) along West wall (X: 340..396, Z: 560..696 — 7 cm clear left of door hinge!)
+      addBox(b, 340, 70, 560, 396, 74, 696, PALETTE.oak, 4, true);
+      addBox(b, 342, 0, 562, 394, 70, 567, PALETTE.oakDk, 4, false);
+      addBox(b, 342, 0, 690, 394, 70, 695, PALETTE.oakDk, 4, false);
+      addBox(b, 346, 74, 636, 352, 106, 682, PALETTE.dark, 5, false);
+      addCylY(b, 418, 0, 44, 662, 15, PALETTE.sofa, 7, 12);
 
     } else if (state.bed2Mode === 'trundle') {
       // ---- OPTION 3: SINGLE BED + PULL-OUT TRUNDLE BED (ZERO DOOR COLLISION!) ----
