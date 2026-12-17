@@ -300,11 +300,11 @@
     {
       id: 'living', name: '客廳／餐廳（依實拍照片還原）', short: '客餐廳', dims: '327 × 774 cm', area: '8.3 坪',
       center: [165, 95, 530], cam: { az: -0.58, el: 0.46, dist: 7.8, target: [-3.5, 0.95, 0.75] },
-      desc: '依現場照片還原：淡薄荷藍灰三人沙發＋獨立腳凳與親子遊戲墊、客浴湖水綠跳色牆＋三層電器架、橫向淺木餐桌，以及西側整排電視櫃、白高櫃、電腦書桌與多格模型展示牆。',
+      desc: '依現場照片與影片還原：天空粉藍三人沙發＋腳凳、客浴與客廳雙側湖水綠大樑、白色吊扇與黑色矩形軌道燈、兩段式原木電器架、橫向淺木餐桌，以及西側電視櫃、中空白門高櫃、電腦書桌與淺木書櫃。',
       bullets: [
-        '沙發區：淡藍灰三人沙發＋可移動腳凳、北側原木邊櫃、背牆白框照片牆與地面遊戲墊',
-        '餐廳區：湖水綠跳色牆前配三層原木電器架（微波爐／烤箱），橫向淺木餐桌＋白色北歐餐椅',
-        '西牆主軸：電視低櫃＋上三格木吊櫃 → 白色高櫃 → 電腦書桌＋上方模型展示櫃 → 原木書架',
+        '沙發與天花板：天空粉藍三人沙發＋腳凳、背牆照片牆；切「全高 285cm」可見湖水綠雙側大樑、白色吊扇與黑色軌道燈',
+        '餐廳區：湖水綠牆前配兩段式原木電器架（微波爐／5格白盒／烤箱／電子鍋）與橫向淺木餐桌',
+        '西牆主軸：電視低櫃＋上三格木吊櫃 → 木側板中空白門高櫃 → 電腦書桌＋模型展示架 → 102 cm 淺木書櫃',
         '冷氣配置：Panasonic CS-RX63JA2（6.3 kW，安裝於前陽台藍灰落地窗簾正上方）'
       ]
     },
@@ -1144,8 +1144,8 @@
 
     // Guest Bath walls + Pipe Shaft (X: 338..379, Z: 179..276)
     addBox(b, 328, 0, 179, 338, H, 456, PALETTE.inWall, 0, true); // West wall
-    // Lake-Teal / Tiffany Blue accent paint on dining-facing side of Guest Bath wall (from real photos!)
-    addBox(b, 326.8, 0, 270, 328.2, H, 455, [0.35, 0.72, 0.74, 1], 0, false);
+    // Signature Bright Lake-Teal accent paint on dining-facing side of Guest Bath wall (from real photos!)
+    addBox(b, 326.8, 0, 225, 328.2, H, 455, [0.24, 0.75, 0.82, 1], 0, false);
     addBox(b, 338, 0, 179, 379, H, 276, PALETTE.column, 0, true); // Pipe shaft solid
     addBox(b, 480, 0, 179, 490, H, 456, PALETTE.inWall, 0, true); // East wall (between GBath & Bed1)
     // Guest Bath South wall with 75cm door (X: 400..475)
@@ -1239,14 +1239,36 @@
     return uploadBatch(b);
   }
 
-  // Build Nordic Light Wood Furniture Layer
-  function buildFurnitureBatch() {
+  // Build Nordic Light Wood Furniture Layer (accepts wallMode to show ceiling fan/track lights/teal beams in full mode)
+  function buildFurnitureBatch(wallMode = state.wallMode) {
     const b = createBuilder();
 
-    // ---- LIVING ROOM (客廳 — 依米家實拍照片精細還原) ----
-    const mintSofa = [0.73, 0.82, 0.81, 1];       // Real pale mint/ice-blue fabric sofa
-    const mintDark = [0.64, 0.74, 0.73, 1];       // Cushion shadow tone
-    const curtainBlue = [0.42, 0.50, 0.62, 1];    // Real slate-blue curtains flanking balcony door
+    // ---- LIVING ROOM (客廳 — 依米家照片＋2F3影像精細還原) ----
+    const mintSofa = [0.64, 0.80, 0.88, 1];       // Real bright powder sky-blue fabric sofa (Photo 4!)
+    const mintDark = [0.55, 0.72, 0.81, 1];       // Cushion shadow tone
+    const curtainBlue = [0.38, 0.45, 0.58, 1];    // Real slate-blue curtains flanking balcony door
+    const tealBeam = [0.24, 0.75, 0.82, 1];       // Signature bright lake-teal painted ceiling beams (Photo 2!)
+
+    // Ceiling fixtures visible in Full-Height (285cm) mode: Dual Lake-Teal Beams + Black Track Lights + White 3-Blade Fan!
+    if (wallMode === 'full') {
+      // West & East Lake-Teal Painted Beams along living/dining ceiling
+      addBox(b, 2, 240, 240, 44, 286, 818, tealBeam, 0, true);
+      addBox(b, 294, 240, 456, 334, 286, 818, tealBeam, 0, true);
+      // Black Rectangular Ceiling Track Light Frame (X: 78..258, Z: 585..775, Y: 280..284)
+      addBox(b, 78, 280, 585, 258, 284, 590, PALETTE.dark, 0, false);
+      addBox(b, 78, 280, 770, 258, 284, 775, PALETTE.dark, 0, false);
+      addBox(b, 78, 280, 585, 83, 284, 775, PALETTE.dark, 0, false);
+      addBox(b, 253, 280, 585, 258, 284, 775, PALETTE.dark, 0, false);
+      // 4 Warm Spotlights on track
+      for (const [sx, sz] of [[80,625],[80,735],[255,625],[255,735]]) {
+        addCylY(b, sx, 268, 280, sz, 4.5, PALETTE.dark, 0, 8);
+      }
+      // White 3-Blade Ceiling Fan centered in Living Room (X: 168, Z: 680, Y: 248..286)
+      addCylY(b, 168, 252, 286, 680, 3.2, PALETTE.white, 5, 10);
+      addCylY(b, 168, 244, 255, 680, 12, PALETTE.white, 5, 14);
+      addBox(b, 108, 250, 675, 228, 252, 685, PALETTE.white, 5, false);
+      addBox(b, 163, 250, 622, 173, 252, 738, PALETTE.white, 5, false);
+    }
 
     // 1. Blue-grey blackout curtains flanking South sliding glass door
     addBox(b, 50, 4, 804, 82, 224, 818, curtainBlue, 7, true);
@@ -1296,11 +1318,17 @@
     addBox(b, 5, 188, 714, 35, 228, 748, [0.88, 0.85, 0.80, 1], 0, false);
     addBox(b, 5, 188, 754, 35, 228, 790, [0.88, 0.85, 0.80, 1], 0, false);
 
-    // (b) Tall White 2-Door Storage Cabinet right next to TV (Z: 552..623, H: 184 cm)
-    addBox(b, 3, 0, 552, 46, 184, 623, PALETTE.white, 0, true);
-    addBox(b, 46, 86, 582, 48, 92, 586, PALETTE.dark, 0, false);             // Black knob 1
-    addBox(b, 46, 86, 591, 48, 92, 595, PALETTE.dark, 0, false);             // Black knob 2
-    // White Baby High Chair parked near tall white cabinet (X: 50..88, Z: 530..572)
+    // (b) Tall Wood-Side / White-Door Storage Cabinet with Open Middle Cubby (from frame_12 & Photo 2: Z: 552..623, H: 184 cm)
+    addBox(b, 3, 0, 552, 46, 184, 555, PALETTE.oak, 4, true);                // North wood side panel
+    addBox(b, 3, 0, 620, 46, 184, 623, PALETTE.oak, 4, true);                // South wood side panel
+    addBox(b, 3, 0, 555, 45, 72, 620, PALETTE.white, 0, true);               // Lower white double doors
+    addBox(b, 3, 72, 555, 12, 104, 620, PALETTE.oak, 4, false);              // Middle open cubby back
+    addBox(b, 3, 104, 555, 45, 184, 620, PALETTE.white, 0, true);            // Upper white double doors
+    addBox(b, 45, 52, 582, 47, 62, 585, PALETTE.dark, 0, false);             // Lower black handles
+    addBox(b, 45, 52, 590, 47, 62, 593, PALETTE.dark, 0, false);
+    addBox(b, 45, 114, 582, 47, 126, 585, PALETTE.dark, 0, false);           // Upper black handles
+    addBox(b, 45, 114, 590, 47, 126, 593, PALETTE.dark, 0, false);
+    // White Baby High Chair parked near tall cabinet (X: 50..88, Z: 530..572)
     addBox(b, 52, 52, 534, 86, 58, 568, PALETTE.white, 5, true);
     addBox(b, 52, 58, 562, 86, 84, 568, PALETTE.white, 5, false);
     for (const [lx, lz] of [[54,536],[82,536],[54,564],[82,564]]) {
@@ -1323,13 +1351,14 @@
       addBox(b, 10, 166, mz+4, 20, 174, mz+16, [0.82, 0.36, 0.28, 1], 0, false);
     }
 
-    // (d) North-West Wooden Bookshelf / Manga Rack (Z: 242..378, H: 142 cm) + Entry Shoe Cabinet (Z: 168..240)
-    addBox(b, 3, 0, 242, 38, 142, 378, PALETTE.oakDk, 4, true);
-    for (const by of [36, 70, 104]) {
-      addBox(b, 5, by, 245, 39, by+3, 375, PALETTE.oak, 4, false);
+    // (d) North-West Light-Oak Low 2-Column Bookshelf (from frame_12: Z: 252..378, H: 102 cm) + Entry Shoe Cabinet
+    addBox(b, 3, 0, 252, 36, 102, 378, PALETTE.oak, 4, true);
+    for (const by of [34, 68]) {
+      addBox(b, 5, by, 255, 37, by+3, 375, PALETTE.oakDk, 4, false);
     }
-    addBox(b, 3, 0, 168, 42, 118, 240, PALETTE.white, 0, true);
-    addBox(b, 3, 118, 168, 43, 122, 240, PALETTE.oak, 4, false);
+    addBox(b, 10, 102, 260, 32, 122, 304, [0.35, 0.42, 0.38, 1], 0, false);  // Green storage crate on top
+    // Taupe/Grey Entry Cabinet next to Fridge partition (from frame_01: X: 118..156, Z: 155..238, H: 122 cm)
+    addBox(b, 118, 0, 155, 156, 122, 238, [0.64, 0.61, 0.56, 1], 0, true);
 
     // ---- DINING ROOM (餐廳 — 依照片改為東西向橫放淺木餐桌＋白色北歐椅＋三層原木電器架) ----
     // 1. Horizontal Light-Oak Dining Table (X: 145..278, Z: 374..454 — 133 x 80 cm!)
@@ -1353,17 +1382,23 @@
     addWhiteChair(240, 476, 'S');
     addWhiteChair(122, 414, 'W');
 
-    // 2. 3-Tier Wooden Kitchen Appliance Rack against Lake-Teal Guest Bath Wall (X: 280..325, Z: 278..372, H: 156 cm)
-    addBox(b, 280, 0, 278, 285, 156, 283, PALETTE.oakDk, 4, false);
-    addBox(b, 320, 0, 278, 325, 156, 283, PALETTE.oakDk, 4, false);
-    addBox(b, 280, 0, 367, 285, 156, 372, PALETTE.oakDk, 4, false);
-    addBox(b, 320, 0, 367, 325, 156, 372, PALETTE.oakDk, 4, false);
-    for (const ry of [12, 62, 112, 152]) {
-      addBox(b, 280, ry, 278, 325, ry+4, 372, PALETTE.oak, 4, true);
+    // 2. Two-Section Light-Oak Appliance Rack against Lake-Teal Wall (from Photo 3: X: 280..325, Z: 255..385)
+    for (const pz of [255, 296, 381]) {
+      addBox(b, 280, 0, pz, 285, 144, pz+4, PALETTE.oakDk, 4, false);
+      addBox(b, 320, 0, pz, 325, 144, pz+4, PALETTE.oakDk, 4, false);
     }
-    // Oven (middle tier) + Microwave (top tier) on appliance rack
-    addBox(b, 284, 66, 294, 322, 108, 356, [0.25, 0.26, 0.28, 1], 5, true);  // Convection Oven
-    addBox(b, 284, 116, 296, 322, 148, 354, [0.30, 0.31, 0.33, 1], 5, true); // Microwave
+    for (const ry of [12, 60, 104, 124]) {
+      addBox(b, 280, ry, 255, 325, ry+3.5, 385, PALETTE.oak, 4, true);
+    }
+    // Left narrow section: Brown electric pot + white rice cooker
+    addCylY(b, 302, 108, 134, 276, 14, [0.58, 0.44, 0.34, 1], 5, 12);
+    addBox(b, 288, 64, 264, 316, 86, 288, PALETTE.white, 5, true);
+    // Right wide section: 5 neat white storage bins (Y: 107..122), Convection Oven (middle), Microwave (top)
+    for (let bz = 302; bz <= 368; bz += 16) {
+      addBox(b, 284, 108, bz, 320, 122, bz+13, PALETTE.white, 0, true);
+    }
+    addBox(b, 284, 64, 306, 322, 102, 374, [0.24, 0.25, 0.27, 1], 5, true);  // Stainless Convection Oven
+    addBox(b, 284, 128, 308, 322, 160, 372, [0.18, 0.19, 0.21, 1], 5, true); // Black Panasonic Microwave
 
     // ---- L-SHAPED KITCHEN (L 型廚房) ----
     // Lower Cabinets along North (X: 168..405, Z: 3..63) & West wing (X: 168..228, Z: 63..152)
@@ -2082,6 +2117,7 @@
     btn.addEventListener('click', () => {
       state.wallMode = btn.dataset.wall;
       batches.structure = buildStructureBatch(state.wallMode);
+      batches.furniture = buildFurnitureBatch(state.wallMode);
       syncWallUI();
     });
   });
