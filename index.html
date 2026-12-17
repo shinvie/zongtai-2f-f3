@@ -174,8 +174,8 @@
           </div>
           <div class="grid grid-cols-2 gap-1.5">
             <button data-bed2="doubleLoft" class="bed2-btn px-2 py-1.5 rounded-lg border text-xs font-medium transition text-center">
-              <div>雙高架床</div>
-              <div class="text-[11px] opacity-80">下書桌衣櫃</div>
+              <div>雙高架床 SMÅSTAD</div>
+              <div class="text-[11px] opacity-80">104×207×182cm</div>
             </button>
             <button data-bed2="twin" class="bed2-btn px-2 py-1.5 rounded-lg border text-xs font-medium transition text-center">
               <div>雙單人床並排</div>
@@ -314,11 +314,11 @@
     {
       id: 'master', name: '主臥室', short: '主臥室', dims: '302 × 363 cm', area: '3.3 坪',
       center: [790, 95, 635], cam: { az: 0.42, el: 0.50, dist: 6.2, target: [2.4, 0.95, 1.55] },
-      desc: '床頭靠西側（臥室 2 隔間牆）、正對東外側「雙高衣櫃＋中段矮櫃與 32 吋電視」；南側窗下配置矮櫃，靠門北側擺放按摩椅。',
+      desc: '床頭靠西側（臥室 2 牆）且床側緊貼南邊窗下矮櫃，按摩椅置於床北側、背靠臥室 2 牆面向東；東外側整面配置高衣櫃與中段 32 吋電視矮櫃。',
       bullets: [
-        '雙人床靠臥室 2 側牆（X: 639–830），床尾距中段電視矮櫃約 62 cm',
-        '東外側整面收納：兩側高衣櫃（122 / 104 cm）＋中段矮櫃與 32 吋電視（正對 TV/C 插座）',
-        '南側窗下配 42 cm 深矮櫃（H: 54 cm，不擋 75 cm 窗台採光）；靠門北側配按摩椅',
+        '雙人床（154×192 cm）緊貼窗邊矮櫃（Z: 775），床尾距中段電視矮櫃約 62 cm',
+        '按摩椅位於床北側（Z: 546–618），背靠臥室 2 牆面朝東，不影響主臥進門',
+        '東外側整面收納：高衣櫃（144 / 82 cm）＋中段矮櫃與 32 吋電視（正對床位）',
         '主臥冷氣：CS-RX28JA2（2.8 kW）置於北側靠主浴牆；靠窗配緊急求救鈕與防盜磁簧'
       ]
     },
@@ -848,14 +848,15 @@
 
   const BED2_PROFILES = {
     doubleLoft: {
-      title: '臥室 2（方案：雙高架床＋下書桌衣櫃）',
-      desc: '左右貼牆各放 1 組 100×200 cm 高架床（床下淨高 162 cm），中間留 89 cm 走道；書桌與衣櫃對角錯開，空調置於門正上方。',
+      title: '臥室 2（兩組 IKEA SMÅSTAD 高架床）',
+      desc: '依 IKEA SMÅSTAD (695.201.64) 實品尺寸（104×207×高182cm、床下高142cm、148cm書桌＋側邊衣櫃）左右並排，中間走道剩 81 cm。',
       collidesOrig: true,
-      collisionNote: '⚠️ 原內開門（迴轉半徑 78 cm，伸至 Z=635）會直接撞到左床床尾與直梯（重疊約 17–22 cm，圖中紅框標示）！',
+      collidesRight: true,
+      collisionNote: '⚠️ 原內開門（至 Z=635）會撞左床高達 24 cm！連「改右開門」圓弧也會掃到左床角約 9 cm，擺兩組 SMÅSTAD 必須改「滑門」或「外推門」！',
       bullets: [
-        '床下對角錯開：右床窗邊書桌＋靠門衣櫃，左床靠門書桌＋靠南衣櫃',
-        '空調位於房門正上方（H: 222–250 cm），沿 89 cm 中央走道送風',
-        '右床上鋪靠窗側加高安全護欄；建議將房門改「滑門」或「改右開門」解套'
+        'IKEA SMÅSTAD 總高僅 182 cm（比一般高架床矮），上鋪距天花板有 ~120 cm 很寬敞',
+        '但總長達 207 cm、總寬 104 cm：兩組並排後床尾距上牆僅剩 54 cm、中間走道剩 81 cm',
+        '床下淨高 142 cm（配 73 cm 高、148 cm 長書桌與側邊衣櫃），適合學童至青少年使用'
       ]
     },
     twin: {
@@ -1162,25 +1163,35 @@
       }
     };
 
-    const bed2Collides = state.bed2Door === 'orig' && BED2_PROFILES[state.bed2Mode].collidesOrig;
+    const profB2 = BED2_PROFILES[state.bed2Mode];
+    const bed2CollidesOrig = state.bed2Door === 'orig' && profB2.collidesOrig;
+    const bed2CollidesRight = state.bed2Door === 'right' && !!profB2.collidesRight;
     if (state.bed2Door === 'slide') {
       // Corridor-side sliding door (zero inward swing)
       addBox(b, 396, b2DoorH, 541, 578, b2DoorH+4, 547, PALETTE.metal, 0, false);
       addBox(b, 488, 0, 542, 574, b2DoorH, 546, PALETTE.oak, 4, true);
     } else if (state.bed2Door === 'right') {
-      // Reversed hinge on RIGHT (X=486, Z=557) swinging inward into center aisle (X: 484..488, Z: 557..635)
-      addBox(b, 483, 0, 557, 487, b2DoorH, 635, PALETTE.oak, 4, true);
-      addDoorArcFan(486, 557, 78, Math.PI * 0.5, Math.PI, [0.15, 0.78, 0.45, 0.22], [0.10, 0.65, 0.35, 0.85]);
+      // Reversed hinge on RIGHT (X=486, Z=557) swinging inward into center aisle
+      const rDoorCol = bed2CollidesRight ? [0.90, 0.26, 0.22, 1] : PALETTE.oak;
+      addBox(b, 483, 0, 557, 487, b2DoorH, 635, rDoorCol, 4, true);
+      if (bed2CollidesRight) {
+        addDoorArcFan(486, 557, 78, Math.PI * 0.5, Math.PI, [0.95, 0.22, 0.18, 0.34], [0.95, 0.18, 0.15, 0.95]);
+        // Arc hits corner of Left SMÅSTAD (443, 611) because dist = 69 cm < 78 cm!
+        addBox(b, 424, 2, 610, 444, Math.min(184, H + 12), 626, [0.96, 0.16, 0.14, 0.38], 6, true, [1.0, 0.12, 0.10, 0.98]);
+      } else {
+        addDoorArcFan(486, 557, 78, Math.PI * 0.5, Math.PI, [0.15, 0.78, 0.45, 0.22], [0.10, 0.65, 0.35, 0.85]);
+      }
     } else {
       // ORIGINAL builder inward left-hinge door (hinge at X=403, Z=557, full 78cm leaf swinging down to Z=635!)
-      const doorCol = bed2Collides ? [0.90, 0.26, 0.22, 1] : PALETTE.oak;
+      const doorCol = bed2CollidesOrig ? [0.90, 0.26, 0.22, 1] : PALETTE.oak;
       addBox(b, 402, 0, 557, 406, b2DoorH, 635, doorCol, 4, true);
-      if (bed2Collides) {
+      if (bed2CollidesOrig) {
         addDoorArcFan(403, 557, 78, 0, Math.PI * 0.5, [0.95, 0.22, 0.18, 0.34], [0.95, 0.18, 0.15, 0.95]);
-        // Glowing 3D red collision box showing exact overlap with left bed / ladder!
-        const hitZ1 = state.bed2Mode === 'doubleLoft' ? 613 : 622;
-        const hitH  = state.bed2Mode === 'doubleLoft' ? Math.min(212, H + 12) : 62;
-        addBox(b, 398, 2, hitZ1, 440, hitH, 636, [0.96, 0.16, 0.14, 0.36], 6, true, [1.0, 0.12, 0.10, 0.98]);
+        // Glowing 3D red collision box showing exact overlap with left bed!
+        const hitZ1 = state.bed2Mode === 'doubleLoft' ? 611 : 622;
+        const hitX2 = state.bed2Mode === 'doubleLoft' ? 444 : 435;
+        const hitH  = state.bed2Mode === 'doubleLoft' ? Math.min(184, H + 12) : 62;
+        addBox(b, 398, 2, hitZ1, hitX2, hitH, 636, [0.96, 0.16, 0.14, 0.36], 6, true, [1.0, 0.12, 0.10, 0.98]);
       } else {
         addDoorArcFan(403, 557, 78, 0, Math.PI * 0.5, [0.15, 0.78, 0.45, 0.22], [0.10, 0.65, 0.35, 0.85]);
       }
@@ -1281,42 +1292,42 @@
     addBox(b, 168, 0, 160, 234, 178, 234, [0.78, 0.80, 0.82, 1], 5, true);
 
     // ---- MASTER BEDROOM (主臥室) ----
-    // 1. Queen Size Bed against West wall (near Bedroom 2: X: 639..830, Z: 588..748, facing East TV)
-    addBox(b, 639, 0, 582, 649, 108, 754, PALETTE.oak, 4, true);     // Headboard (West wall near Bed 2)
-    addBox(b, 649, 12, 588, 830, 36, 748, PALETTE.oak, 4, true);     // Bed frame
-    addBox(b, 651, 36, 591, 827, 56, 745, PALETTE.bed1, 7, false);   // Mattress
-    addBox(b, 706, 52, 589, 829, 59, 747, PALETTE.bed2, 7, true);    // Duvet blanket
-    addBox(b, 654, 56, 602, 692, 68, 660, PALETTE.white, 7, false);  // Pillow 1
-    addBox(b, 654, 56, 676, 692, 68, 734, PALETTE.white, 7, false);  // Pillow 2
-
-    // 2. Low Window Cabinet along South window wall (X: 640..878, Z: 775..817, H: 54 cm < 75 cm sill)
+    // 1. Low Window Cabinet along South window wall (X: 640..878, Z: 775..817, H: 54 cm < 75 cm sill)
     addBox(b, 640, 0, 775, 878, 50, 817, PALETTE.white, 0, true);
     addBox(b, 640, 50, 774, 878, 54, 817, PALETTE.oak, 4, true);
 
-    // 3. Massage Chair near Master Bedroom Door (North side X: 720..804, Z: 466..558, facing South-East)
+    // 2. Queen Size Bed (5x6.2 ft: 154x192 cm) flush against South window low cabinet (Z: 621..775), headboard West (Bedroom 2 wall)
+    addBox(b, 639, 0, 621, 649, 108, 775, PALETTE.oak, 4, true);     // Headboard (West wall near Bed 2)
+    addBox(b, 649, 12, 621, 830, 36, 775, PALETTE.oak, 4, true);     // Bed frame flush with window low cabinet
+    addBox(b, 651, 36, 624, 827, 56, 772, PALETTE.bed1, 7, false);   // Mattress
+    addBox(b, 706, 52, 622, 829, 59, 774, PALETTE.bed2, 7, true);    // Duvet blanket
+    addBox(b, 654, 56, 634, 692, 68, 690, PALETTE.white, 7, false);  // Pillow 1
+    addBox(b, 654, 56, 706, 692, 68, 762, PALETTE.white, 7, false);  // Pillow 2
+
+    // 3. Massage Chair next to Bed, back against West wall (Bedroom 2 wall X: 639, Z: 546..618, facing East toward TV)
     const chairCol = [0.46, 0.39, 0.34, 1];      // Warm espresso-taupe leather
     const chairPad = [0.56, 0.49, 0.43, 1];      // Soft cushioned inner pad
-    addBox(b, 720, 0, 466, 804, 34, 536, chairCol, 7, true);         // Base body
-    addBox(b, 726, 34, 466, 798, 104, 492, chairCol, 7, true);       // Reclined tall backrest
-    addBox(b, 732, 42, 490, 792, 98, 500, chairPad, 7, false);       // Back cushion
-    addBox(b, 730, 34, 496, 794, 46, 536, chairPad, 7, false);       // Seat cushion
-    addBox(b, 720, 34, 474, 734, 68, 536, chairCol, 7, true);        // West armrest
-    addBox(b, 790, 34, 474, 804, 68, 536, chairCol, 7, true);        // East armrest
-    addBox(b, 728, 10, 536, 796, 40, 560, chairCol, 7, true);        // Leg-rest / ottoman massager
+    addBox(b, 639, 0, 546, 720, 34, 618, chairCol, 7, true);         // Main base against Bedroom 2 wall
+    addBox(b, 639, 34, 550, 666, 104, 614, chairCol, 7, true);       // Tall reclined backrest (against X=639)
+    addBox(b, 664, 42, 556, 674, 98, 608, chairPad, 7, false);       // Back cushion
+    addBox(b, 672, 34, 554, 718, 46, 610, chairPad, 7, false);       // Seat cushion
+    addBox(b, 646, 34, 546, 718, 68, 560, chairCol, 7, true);        // North armrest (door side)
+    addBox(b, 646, 34, 604, 718, 68, 618, chairCol, 7, true);        // South armrest (bed side)
+    addBox(b, 720, 10, 554, 750, 40, 610, chairCol, 7, true);        // Leg-rest / ottoman extending East
 
     // 4. Outer East Wall Unit (X: 882..938, Z: 466..816): Tall Wardrobe + Middle Low TV Console + 32" TV + Tall Wardrobe
-    // North Tall Wardrobe (Z: 466..588, W: 122 x D: 56 x H: 220 cm)
-    addBox(b, 882, 0, 466, 938, 220, 588, PALETTE.white, 0, true);
-    addBox(b, 880, 0, 526, 882, 220, 588, PALETTE.oak, 4, false);    // Accent oak door leaf
-    // Middle Low TV Console (Z: 588..712, W: 124 x D: 46 x H: 52 cm)
-    addBox(b, 892, 0, 588, 938, 48, 712, PALETTE.white, 0, true);
-    addBox(b, 890, 48, 588, 938, 52, 712, PALETTE.oak, 4, true);
+    // North Tall Wardrobe (Z: 466..610, W: 144 x D: 56 x H: 220 cm)
+    addBox(b, 882, 0, 466, 938, 220, 610, PALETTE.white, 0, true);
+    addBox(b, 880, 0, 538, 882, 220, 610, PALETTE.oak, 4, false);    // Accent oak door leaf
+    // Middle Low TV Console (Z: 610..734, W: 124 x D: 46 x H: 52 cm, aligned with bed!)
+    addBox(b, 892, 0, 610, 938, 48, 734, PALETTE.white, 0, true);
+    addBox(b, 890, 48, 610, 938, 52, 734, PALETTE.oak, 4, true);
     // 32" TV on top of Middle Low Console (73 cm wide x 44 cm tall, facing West toward Bed)
-    addBox(b, 912, 52, 634, 924, 58, 666, PALETTE.dark, 0, false);   // TV stand base
-    addBox(b, 916, 58, 614, 922, 102, 687, PALETTE.dark, 5, true);   // 32" TV screen (73x44 cm)
-    // South Tall Wardrobe (Z: 712..816, W: 104 x D: 56 x H: 220 cm)
-    addBox(b, 882, 0, 712, 938, 220, 816, PALETTE.white, 0, true);
-    addBox(b, 880, 0, 712, 882, 220, 764, PALETTE.oak, 4, false);    // Accent oak door leaf
+    addBox(b, 912, 52, 656, 924, 58, 688, PALETTE.dark, 0, false);   // TV stand base
+    addBox(b, 916, 58, 636, 922, 102, 709, PALETTE.dark, 5, true);   // 32" TV screen (73x44 cm)
+    // South Tall Wardrobe (Z: 734..816, W: 82 x D: 56 x H: 220 cm)
+    addBox(b, 882, 0, 734, 938, 220, 816, PALETTE.white, 0, true);
+    addBox(b, 880, 0, 734, 882, 220, 775, PALETTE.oak, 4, false);    // Accent oak door leaf
 
     // ---- BEDROOM 1 (臥室 1 — 6×6 尺加大雙人床靠北側窗戶，床頭靠東牆) ----
     // 6x6 King Bed (182x182 cm mattress, ~192x184 cm with frame; against North window wall Z: 181..365, headboard East X: 818..828)
@@ -1335,76 +1346,69 @@
     addBox(b, 608, 0, 407, 613, 70, 441, PALETTE.oakDk, 4, false);
     addBox(b, 717, 0, 407, 722, 70, 441, PALETTE.oakDk, 4, false);
 
-    // ---- BEDROOM 2 (臥室 2 — 雙高架床＋下書桌衣櫃 或 原單床書房) ----
+    // ---- BEDROOM 2 (臥室 2 — 雙高架床 IKEA SMÅSTAD 104×207×182cm 或其他方案) ----
     if (state.bed2Mode === 'doubleLoft') {
-      // Helper to build a Nordic oak loft bed (100x200 cm, under-clearance 162 cm, top deck 172 cm, mattress 185 cm)
-      const buildLoftFrame = (x1, x2, z1, z2, duvetCol, isRightSide) => {
-        const post = 6;
-        const deckBot = 162, deckTop = 172, matTop = 185, railTop = 216;
-        // 4 corner structural oak posts
-        addBox(b, x1, 0, z1, x1+post, railTop, z1+post, PALETTE.oakDk, 4, true);
-        addBox(b, x2-post, 0, z1, x2, railTop, z1+post, PALETTE.oakDk, 4, true);
-        addBox(b, x1, 0, z2-post, x1+post, railTop, z2, PALETTE.oakDk, 4, true);
-        addBox(b, x2-post, 0, z2-post, x2, railTop, z2, PALETTE.oakDk, 4, true);
-        // Bed deck platform (side beams + slab)
-        addBox(b, x1, deckBot, z1, x2, deckTop, z2, PALETTE.oak, 4, true);
-        // Thin mattress (13 cm) + duvet + pillow (head at South wall z2)
-        addBox(b, x1+4, deckTop, z1+4, x2-4, matTop, z2-4, PALETTE.bed1, 7, false);
-        addBox(b, x1+3, matTop-3, z1+4, x2-3, matTop+3, z2-66, duvetCol, 7, true);
-        addBox(b, x1+18, matTop, z2-42, x2-18, matTop+11, z2-8, PALETTE.white, 7, false);
+      // Exact IKEA SMÅSTAD (695.201.64) dimensions:
+      // Width = 104 cm, Length = 207 cm, Total Height = 182 cm, Under-bed Clearance = 142 cm
+      // Desk = 148 cm x 60 cm x H 73 cm, Integrated Wardrobe = 60 cm x 55 cm x H 142 cm
+      const buildSmastad = (x1, x2, z1, z2, duvetCol, isRightSide) => {
+        const deckBot = 142, deckTop = 149, matTop = 164, railTop = 182;
+        const smWhite = [0.97, 0.97, 0.96, 1];
+        // Characteristic IKEA SMÅSTAD white solid side & end panels + integrated 60cm wardrobe on North end (z1..z1+58)
+        // Outer wall side full white board
+        const wallX1 = isRightSide ? x2 - 4 : x1;
+        const wallX2 = isRightSide ? x2 : x1 + 4;
+        addBox(b, wallX1, 0, z1, wallX2, railTop, z2, smWhite, 0, true);
+        // South end solid white support panel (z2-4..z2)
+        addBox(b, x1, 0, z2-4, x2, railTop, z2, smWhite, 0, true);
+        // Integrated Wardrobe cabinet at North end (z1..z1+58, W: 60 x D: 55 x H: 142 cm)
+        const cabX1 = isRightSide ? x2 - 60 : x1;
+        const cabX2 = isRightSide ? x2 : x1 + 60;
+        addBox(b, cabX1, 0, z1, cabX2, deckBot, z1+58, smWhite, 0, true);
+        // Integrated side shelf unit next to wardrobe on aisle side (remaining 44 cm width)
+        const shX1 = isRightSide ? x1 : x1 + 60;
+        const shX2 = isRightSide ? x2 - 60 : x2;
+        addBox(b, shX1, 0, z1, shX2, deckBot, z1+36, smWhite, 0, true);
+        addBox(b, shX1+2, 46, z1+2, shX2-2, 49, z1+35, PALETTE.oak, 4, false);
+        addBox(b, shX1+2, 94, z1+2, shX2-2, 97, z1+35, PALETTE.oak, 4, false);
 
-        // Safety guardrails (aisle side + head/foot ends)
+        // Bed deck platform (142..149 cm) + 90x200 IKEA mattress (149..164 cm)
+        addBox(b, x1, deckBot, z1, x2, deckTop, z2, smWhite, 0, true);
+        addBox(b, x1+6, deckTop, z1+4, x2-6, matTop, z2-4, PALETTE.bed1, 7, false);
+        addBox(b, x1+5, matTop-3, z1+4, x2-5, matTop+3, z2-66, duvetCol, 7, true);
+        addBox(b, x1+20, matTop, z2-44, x2-20, matTop+10, z2-8, PALETTE.white, 7, false);
+
+        // SMÅSTAD solid white upper guardrail (149..182 cm, with ladder opening near North)
         const aisleX1 = isRightSide ? x1 : x2 - 4;
         const aisleX2 = isRightSide ? x1 + 4 : x2;
-        // Aisle-side horizontal safety rails (leave ladder entry gap at North end z1..z1+40)
-        addBox(b, aisleX1, railTop-5, z1+42, aisleX2, railTop, z2, PALETTE.oak, 4, true);
-        addBox(b, aisleX1, deckTop+18, z1+42, aisleX2, deckTop+23, z2, PALETTE.oak, 4, false);
-        addBox(b, aisleX1, deckTop, z1+42, aisleX2, railTop, z1+46, PALETTE.oakDk, 4, false);
-        // North footboard rail
-        addBox(b, x1, railTop-5, z1, x2, railTop, z1+4, PALETTE.oak, 4, false);
-        addBox(b, x1, deckTop+18, z1, x2, deckTop+23, z1+4, PALETTE.oak, 4, false);
-        // South headboard safety panel (extra-high solid safety panel on right bed next to window!)
-        if (isRightSide) {
-          addBox(b, x1, deckTop, z2-4, x2, railTop+10, z2, PALETTE.oak, 4, true);
-        } else {
-          addBox(b, x1, deckTop, z2-4, x2, railTop, z2, PALETTE.oak, 4, true);
+        addBox(b, aisleX1, deckTop, z1+42, aisleX2, railTop, z2, smWhite, 0, true);
+        addBox(b, x1, deckTop, z1, x2, railTop, z1+4, smWhite, 0, true);
+
+        // Integrated vertical ladder on aisle side near North (z1+4..z1+40, rungs up to 145 cm)
+        addBox(b, aisleX1, 0, z1+4, aisleX2, railTop, z1+8, smWhite, 0, false);
+        addBox(b, aisleX1, 0, z1+38, aisleX2, railTop, z1+42, smWhite, 0, false);
+        for (let ry = 28; ry <= 140; ry += 28) {
+          addBox(b, aisleX1, ry, z1+8, aisleX2, ry+4, z1+38, PALETTE.oak, 4, false);
         }
 
-        // Wall-hugging vertical ladder at North footboard end near aisle (doesn't eat 89cm center aisle!)
-        const ladX1 = isRightSide ? x1 + 4 : x2 - 40;
-        const ladX2 = ladX1 + 36;
-        addBox(b, ladX1, 0, z1-5, ladX1+3.5, railTop-4, z1, PALETTE.oakDk, 4, false);
-        addBox(b, ladX2-3.5, 0, z1-5, ladX2, railTop-4, z1, PALETTE.oakDk, 4, false);
-        for (let ry = 32; ry <= 165; ry += 32) {
-          addBox(b, ladX1+3, ry, z1-5, ladX2-3, ry+3.5, z1, PALETTE.oak, 4, false);
-        }
+        // Integrated 148 x 60 x 73 cm Desk parallel to bed (z1+58 .. z2-4 = 145 cm!)
+        const deskX1 = isRightSide ? x2 - 62 : x1 + 4;
+        const deskX2 = isRightSide ? x2 - 4 : x1 + 62;
+        addBox(b, deskX1, 70, z1+58, deskX2, 74, z2-4, smWhite, 0, true);
+        addBox(b, deskX1, 0, z2-42, deskX2, 70, z2-6, smWhite, 0, true); // 3-drawer pedestal under desk
+        // Monitor & Chair (staggered along Z so two kids don't bump chairs!)
+        const monX1 = isRightSide ? deskX2 - 12 : deskX1 + 6;
+        const monX2 = monX1 + 6;
+        const chairX = isRightSide ? x1 + 14 : x2 - 14;
+        const chairZ = isRightSide ? z1 + 135 : z1 + 98;
+        addBox(b, monX1, 74, chairZ-24, monX2, 104, chairZ+24, PALETTE.dark, 5, false);
+        addCylY(b, chairX, 0, 44, chairZ, 15, PALETTE.sofa, 7, 12);
       };
 
-      // LEFT LOFT BED (West wall X: 339..439, Z: 618..818 — 100x200 cm)
-      buildLoftFrame(339, 439, 618, 818, PALETTE.bed2, false);
-      // Left Underneath (Staggered): North Desk (Z: 622..736) + South Wardrobe (Z: 738..814)
-      addBox(b, 341, 70, 624, 401, 74, 736, PALETTE.oak, 4, true);       // 112x60cm Study Desk
-      addBox(b, 343, 0, 626, 399, 70, 631, PALETTE.oakDk, 4, false);
-      addBox(b, 343, 0, 730, 399, 70, 735, PALETTE.oakDk, 4, false);
-      addBox(b, 346, 74, 656, 353, 108, 708, PALETTE.dark, 5, false);    // Monitor
-      addBox(b, 341, 118, 628, 366, 122, 732, PALETTE.oak, 4, false);    // Overhead wall shelf
-      addCylY(b, 417, 0, 44, 680, 16, PALETTE.sofa, 7, 12);              // Desk chair (North-staggered)
-      // Left Wardrobe (South side against solid wall, W: 76 x D: 60 x H: 158 cm)
-      addBox(b, 341, 0, 738, 401, 158, 814, PALETTE.white, 0, true);
-      addBox(b, 401, 58, 770, 403, 106, 774, PALETTE.oakDk, 4, false);
-
-      // RIGHT LOFT BED (East wall X: 527..627, Z: 618..818 — 100x200 cm)
-      buildLoftFrame(527, 627, 618, 818, PALETTE.bed3, true);
-      // Right Underneath (Staggered): South Window-side Desk (Z: 702..814) + North Wardrobe (Z: 624..700)
-      addBox(b, 565, 70, 702, 625, 74, 814, PALETTE.oak, 4, true);       // 112x60cm Window-lit Desk
-      addBox(b, 567, 0, 704, 623, 70, 709, PALETTE.oakDk, 4, false);
-      addBox(b, 567, 0, 808, 623, 70, 813, PALETTE.oakDk, 4, false);
-      addBox(b, 613, 74, 732, 620, 108, 784, PALETTE.dark, 5, false);    // Monitor
-      addBox(b, 600, 118, 706, 625, 122, 810, PALETTE.oak, 4, false);    // Overhead wall shelf
-      addCylY(b, 549, 0, 44, 758, 16, PALETTE.sofa, 7, 12);              // Desk chair (South-staggered!)
-      // Right Wardrobe (North side, W: 76 x D: 60 x H: 158 cm)
-      addBox(b, 565, 0, 624, 625, 158, 700, PALETTE.white, 0, true);
-      addBox(b, 563, 58, 658, 565, 106, 662, PALETTE.oakDk, 4, false);
+      // LEFT IKEA SMÅSTAD (X: 339..443 = 104 cm wide, Z: 611..818 = 207 cm long)
+      buildSmastad(339, 443, 611, 818, PALETTE.bed2, false);
+      // RIGHT IKEA SMÅSTAD (X: 523..627 = 104 cm wide, Z: 611..818 = 207 cm long; 80 cm aisle between!)
+      buildSmastad(523, 627, 611, 818, PALETTE.bed3, true);
 
     } else if (state.bed2Mode === 'twin') {
       // ---- OPTION 1: TWO 3-FT SINGLE BEDS SIDE BY SIDE (95x195 cm each, 99 cm center aisle) ----
@@ -1987,12 +1991,16 @@
     bed2Room.desc = prof.desc;
     const doorMsg = state.bed2Door === 'orig'
       ? prof.collisionNote
-      : (state.bed2Door === 'slide' ? '✅ 已改為走道側橫移滑門，完全消除門片迴轉干涉。' : '✅ 已改為右側鉸鏈往中央走道內開，閃過左側床尾。');
+      : (state.bed2Door === 'slide'
+          ? '✅ 已改為走道側橫移滑門，完全消除門片迴轉干涉。'
+          : (prof.collidesRight
+              ? '⚠️ 改右開門仍會掃到左側 SMÅSTAD 內角約 9 cm（需改滑門或外推門）！'
+              : '✅ 已改為右側鉸鏈往中央走道內開，閃過左側床尾。'));
     bed2Room.bullets = [doorMsg, ...prof.bullets];
 
     const badge = document.getElementById('bed2-door-status');
     if (badge) {
-      const collides = state.bed2Door === 'orig' && prof.collidesOrig;
+      const collides = (state.bed2Door === 'orig' && prof.collidesOrig) || (state.bed2Door === 'right' && !!prof.collidesRight);
       badge.textContent = collides ? '⚠️ 卡床干涉' : '✅ 開門順暢';
       badge.style.color = collides ? '#ef4444' : '#10b981';
     }
