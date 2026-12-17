@@ -296,14 +296,13 @@
       ]
     },
     {
-      id: 'bed1', name: '臥室 1（6×6 靠窗雙人加大床）', short: '臥室1', dims: '340 × 267 cm', area: '2.8 坪',
-      center: [660, 95, 315], cam: { az: -0.25, el: 0.56, dist: 5.5, target: [1.2, 0.9, -1.5] },
-      desc: '夾於客浴與主浴之間，面寬達 340 cm；配置台灣 6×6 尺雙人加大床（182×188 cm）床頭靠北側窗牆，床尾仍保留約 68 cm 走道。',
+      id: 'bed1', name: '臥室 1（6×6 靠窗床）', short: '臥室1', dims: '340 × 267 cm', area: '2.8 坪',
+      center: [660, 95, 315], cam: { az: -0.35, el: 0.62, dist: 5.8, target: [1.2, 0.9, -1.5] },
+      desc: '夾於客浴與主浴之間，面寬達 340 cm；配置 6×6 尺（約 182×182 cm）加大雙人床緊貼北側窗戶牆，床頭靠東牆。',
       bullets: [
-        '6×6 尺床（含床架約 190×198 cm）靠北側窗邊擺放，床頭齊平 85 cm 窗台不遮光',
-        '左側（靠客浴牆）規劃 173 cm 寬大衣櫃，與床側保留約 84 cm 充裕開門空間',
-        '冷氣配置：CS-RX22JA2（2.2 kW）位於南牆，朝床尾方向送風不直吹頭部',
-        '窗戶面向後工作陽台並配 2F 防盜磁簧'
+        '6×6 尺床靠窗（Z: 181–365 cm），床尾距西牆衣櫃留有 84 cm、南側留 81 cm 走道',
+        '冷氣配置：CS-RX22JA2（2.2 kW）置於南側靠走道牆面',
+        '與客浴共用牆面配 TV＋網路(C) 插座；窗戶配 2F 防盜磁簧'
       ]
     },
     {
@@ -1173,19 +1172,22 @@
     addBox(b, 847, 0, 768, 852, 70, 812, PALETTE.oakDk, 4, false);
     addCylY(b, 800, 0, 44, 746, 16, PALETTE.sofa, 7, 12);
 
-    // ---- BEDROOM 1 (臥室 1 — 6×6 尺靠窗雙人加大床 182×188cm) ----
-    // 6x6 King Bed with headboard against North window wall (X: 636..826, Z: 180..378 -> 190x198 cm)
-    addBox(b, 636, 0, 180, 826, 83, 189, PALETTE.oak, 4, true);     // Low headboard tucked cleanly under 85cm window sill
-    addBox(b, 638, 12, 189, 824, 34, 378, PALETTE.oak, 4, true);    // Bed frame (186x189 cm)
-    addBox(b, 641, 34, 190, 823, 54, 378, PALETTE.bed1, 7, false);  // 6x6 Mattress (182x188 cm exact)
-    addBox(b, 639, 49, 250, 825, 57, 378, PALETTE.bed3, 7, true);   // Sage-green duvet blanket
-    addBox(b, 654, 54, 196, 722, 66, 234, PALETTE.white, 7, false); // Left pillow
-    addBox(b, 742, 54, 196, 810, 66, 234, PALETTE.white, 7, false); // Right pillow
-    // Nightstand on left side of bed (X: 590..632, Z: 182..224)
-    addBox(b, 590, 0, 182, 632, 48, 224, PALETTE.oak, 4, true);
-    // Wardrobe along West wall (X: 492..552, Z: 182..355 -> 173cm wide, 84cm clearance from bed!)
-    addBox(b, 492, 0, 182, 552, 215, 355, PALETTE.white, 0, true);
-    addBox(b, 552, 0, 182, 554, 215, 240, PALETTE.oak, 4, false);   // Accent oak panel
+    // ---- BEDROOM 1 (臥室 1 — 6×6 尺加大雙人床靠北側窗戶，床頭靠東牆) ----
+    // 6x6 King Bed (182x182 cm mattress, ~192x184 cm with frame; against North window wall Z: 181..365, headboard East X: 818..828)
+    addBox(b, 818, 0, 181, 828, 102, 365, PALETTE.oak, 4, true);     // Headboard (East wall)
+    addBox(b, 636, 12, 181, 818, 34, 365, PALETTE.oak, 4, true);     // Bed frame (184 cm wide x 182 cm body)
+    addBox(b, 640, 34, 184, 816, 54, 362, PALETTE.bed1, 7, false);   // 6x6 Mattress
+    addBox(b, 638, 48, 182, 758, 56, 364, PALETTE.bed3, 7, true);    // Sage duvet blanket
+    addBox(b, 774, 54, 198, 812, 66, 266, PALETTE.white, 7, false);  // Pillow 1 (Window side)
+    addBox(b, 774, 54, 280, 812, 66, 348, PALETTE.white, 7, false);  // Pillow 2 (Aisle side)
+    // Bedside Nightstand on South open side of bed (X: 784..828, Z: 369..414)
+    addBox(b, 784, 0, 369, 828, 48, 414, PALETTE.oak, 4, true);
+    // Wardrobe along West wall (X: 492..552, Z: 185..345 — 84 cm aisle from foot of bed!)
+    addBox(b, 492, 0, 185, 552, 215, 345, PALETTE.white, 0, true);
+    // Slim Console / Vanity Desk along South wall (X: 605..725, Z: 404..444, depth 40 cm)
+    addBox(b, 605, 70, 404, 725, 74, 444, PALETTE.oak, 4, true);
+    addBox(b, 608, 0, 407, 613, 70, 441, PALETTE.oakDk, 4, false);
+    addBox(b, 717, 0, 407, 722, 70, 441, PALETTE.oakDk, 4, false);
 
     // ---- BEDROOM 2 (臥室 2 — 雙高架床＋下書桌衣櫃 或 原單床書房) ----
     if (state.bed2Mode === 'doubleLoft') {
