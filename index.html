@@ -1,0 +1,1924 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>總太聚作 2F-F3｜北歐淺木風 3D 互動格局模型</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f5f3ef;
+      --card: #ffffff;
+      --border: #e5e0d8;
+      --foreground: #1f1d1a;
+      --muted-foreground: #6b655e;
+      --primary: #2c2825;
+      --primary-foreground: #faf8f5;
+      --secondary: #ede9e2;
+      --secondary-foreground: #2c2825;
+      --error: #dc2626;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      font-size: 14px;
+    }
+    html.dark {
+      --background: #17191d;
+      --card: #1f2228;
+      --border: #323640;
+      --foreground: #f3f2ee;
+      --muted-foreground: #9ca3af;
+      --primary: #e7c9a0;
+      --primary-foreground: #1a1815;
+      --secondary: #2a2e37;
+      --secondary-foreground: #f3f2ee;
+      --error: #f87171;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    #gl-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+    #gl-canvas:active { cursor: grabbing; }
+    .room-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: auto;
+      transition: transform 0.15s ease, opacity 0.2s ease, box-shadow 0.15s ease;
+      white-space: nowrap;
+      z-index: 10;
+    }
+    .room-pin:hover {
+      transform: translate(-50%, -58%) scale(1.06);
+      z-index: 25;
+    }
+    .room-pin.active {
+      transform: translate(-50%, -58%) scale(1.08);
+      z-index: 30;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased flex flex-col h-full w-full">
+
+  <!-- Top Header Bar -->
+  <header class="shrink-0 flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-[var(--border)] bg-[var(--card)] z-30">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-7 h-7 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-bold text-xs shrink-0">3D</div>
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <h1 class="text-sm font-semibold truncate">總太聚作 2F-F3</h1>
+          <span class="hidden sm:inline-block text-xs px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">940 × 820 cm｜三房兩廳兩衛＋露台</span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] truncate hidden md:block">現代簡約北歐淺木風・依原始建築／機電／給排水圖實尺建置</p>
+      </div>
+    </div>
+
+    <!-- Camera Presets (Scrollable on mobile) -->
+    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full">
+      <button data-cam="bed2loft" class="cam-btn px-2.5 py-1 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] transition shrink-0">臥室2雙高架</button>
+      <button data-cam="iso" class="cam-btn px-2.5 py-1 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--secondary)] transition shrink-0">全景鳥瞰</button>
+      <button data-cam="top" class="cam-btn px-2.5 py-1 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--secondary)] transition shrink-0">正俯視</button>
+      <button data-cam="living" class="cam-btn px-2.5 py-1 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--secondary)] transition shrink-0">客餐廳廚房</button>
+      <button data-cam="master" class="cam-btn px-2.5 py-1 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--secondary)] transition shrink-0">主臥主浴</button>
+      <button data-cam="terrace" class="cam-btn px-2.5 py-1 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--secondary)] transition shrink-0">工陽露台</button>
+      <button data-cam="balcony" class="cam-btn px-2.5 py-1 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--secondary)] transition shrink-0">前陽台緩降機</button>
+      <button id="btn-theme" title="切換淺色／深色主題" class="px-2 py-1 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--secondary)] transition shrink-0">☀️</button>
+      <button id="toggle-panel-btn" class="px-2.5 py-1 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90 transition shrink-0 ml-1">圖層面板</button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="relative flex-1 flex min-h-0 overflow-hidden">
+    <!-- 3D Viewport -->
+    <div id="viewport" class="relative flex-1 min-w-0 h-full overflow-hidden">
+      <canvas id="gl-canvas"></canvas>
+
+      <!-- 3D Projected Room Labels Layer -->
+      <div id="labels-layer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+
+      <!-- Subtle Controls Hint (Bottom Left) -->
+      <div class="absolute bottom-3 left-3 z-20 pointer-events-none hidden sm:flex items-center gap-3 px-3 py-1.5 rounded-lg bg-[var(--card)]/90 backdrop-blur border border-[var(--border)] text-xs text-[var(--muted-foreground)] shadow-sm">
+        <span>左鍵拖曳：旋轉</span>
+        <span>右鍵／Shift 拖曳：平移</span>
+        <span>滾輪：縮放</span>
+        <span>點擊標籤：檢視空間</span>
+      </div>
+
+      <!-- Quick Floating Zoom/Reset Buttons (Bottom Right of Canvas) -->
+      <div class="absolute bottom-3 right-3 z-20 flex flex-col gap-1.5">
+        <button id="btn-zoom-in" title="放大" class="w-8 h-8 rounded-lg bg-[var(--card)]/90 backdrop-blur border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--secondary)] flex items-center justify-center text-sm font-semibold shadow-sm">+</button>
+        <button id="btn-zoom-out" title="縮小" class="w-8 h-8 rounded-lg bg-[var(--card)]/90 backdrop-blur border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--secondary)] flex items-center justify-center text-sm font-semibold shadow-sm">−</button>
+        <button id="btn-autorotate" title="自動緩慢旋轉" class="w-8 h-8 rounded-lg bg-[var(--card)]/90 backdrop-blur border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--secondary)] flex items-center justify-center text-xs font-semibold shadow-sm">↻</button>
+      </div>
+
+      <!-- Active Legend Pill when AC or MEP Layer is Active -->
+      <div id="layer-legend" class="hidden absolute top-3 left-3 z-20 max-w-xs sm:max-w-md px-3 py-2 rounded-lg bg-[var(--card)]/92 backdrop-blur border border-[var(--border)] text-xs shadow-sm space-y-1">
+      </div>
+    </div>
+
+    <!-- Right Control & Inspector Sidebar -->
+    <aside id="side-panel" class="w-72 sm:w-80 shrink-0 border-l border-[var(--border)] bg-[var(--card)] overflow-y-auto z-20 transition-all duration-200 absolute right-0 top-0 bottom-0 md:static shadow-xl md:shadow-none">
+      <div class="p-3.5 space-y-4">
+
+        <!-- Section 1: Layer Toggles -->
+        <section class="space-y-2">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">3D 圖層切換</h2>
+            <span class="text-xs text-[var(--muted-foreground)]">點擊即時顯隱</span>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button data-layer="furniture" class="layer-btn flex items-center gap-1.5 px-2.5 py-2 rounded-lg border text-xs font-medium transition">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
+              <span class="truncate">北歐傢俱</span>
+            </button>
+            <button data-layer="beams" class="layer-btn flex items-center gap-1.5 px-2.5 py-2 rounded-lg border text-xs font-medium transition">
+              <span class="w-2.5 h-2.5 rounded-full bg-orange-500 shrink-0"></span>
+              <span class="truncate">結構大樑</span>
+            </button>
+            <button data-layer="ac" class="layer-btn flex items-center gap-1.5 px-2.5 py-2 rounded-lg border text-xs font-medium transition">
+              <span class="w-2.5 h-2.5 rounded-full bg-sky-500 shrink-0"></span>
+              <span class="truncate">冷氣設備</span>
+            </button>
+            <button data-layer="mep" class="layer-btn flex items-center gap-1.5 px-2.5 py-2 rounded-lg border text-xs font-medium transition">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+              <span class="truncate">機電與磁簧</span>
+            </button>
+            <button data-layer="labels" class="layer-btn flex items-center gap-1.5 px-2.5 py-2 rounded-lg border text-xs font-medium transition">
+              <span class="w-2.5 h-2.5 rounded-full bg-violet-500 shrink-0"></span>
+              <span class="truncate">空間標籤</span>
+            </button>
+            <button data-layer="edges" class="layer-btn flex items-center gap-1.5 px-2.5 py-2 rounded-lg border text-xs font-medium transition">
+              <span class="w-2.5 h-2.5 rounded-full bg-zinc-500 shrink-0"></span>
+              <span class="truncate">建築線稿</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Section 1.5: Bedroom 2 Layout Switcher -->
+        <section class="space-y-2 pt-3 border-t border-[var(--border)]">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">臥室 2 格局方案</h2>
+            <span class="text-xs font-mono text-[var(--muted-foreground)]">289 × 261 cm</span>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button data-bed2="doubleLoft" class="bed2-btn px-2 py-2 rounded-lg border text-xs font-medium transition text-center">
+              <div>雙高架床</div>
+              <div class="text-[11px] opacity-80">下書桌＋衣櫃・滑門</div>
+            </button>
+            <button data-bed2="single" class="bed2-btn px-2 py-2 rounded-lg border text-xs font-medium transition text-center">
+              <div>原單床書房</div>
+              <div class="text-[11px] opacity-80">單人床＋書桌・平開門</div>
+            </button>
+          </div>
+        </section>
+
+        <!-- Section 2: Floor Material Switcher (Builder Standard Options) -->
+        <section class="space-y-2 pt-3 border-t border-[var(--border)]">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">建商標配地坪預覽</h2>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button data-floor="berlin" class="floor-btn flex flex-col items-center gap-1 p-2 rounded-lg border text-xs transition">
+              <span class="w-full h-3.5 rounded" style="background: linear-gradient(90deg, #dfd0b8, #d4c0a1, #e4d7c3);"></span>
+              <span class="font-medium">柏林橡木</span>
+              <span class="text-[11px] text-[var(--muted-foreground)]">淺色木紋</span>
+            </button>
+            <button data-floor="munich" class="floor-btn flex flex-col items-center gap-1 p-2 rounded-lg border text-xs transition">
+              <span class="w-full h-3.5 rounded" style="background: linear-gradient(90deg, #4b433c, #5c524a, #3e3731);"></span>
+              <span class="font-medium">慕尼黑橡</span>
+              <span class="text-[11px] text-[var(--muted-foreground)]">深色木紋</span>
+            </button>
+            <button data-floor="tile" class="floor-btn flex flex-col items-center gap-1 p-2 rounded-lg border text-xs transition">
+              <span class="w-full h-3.5 rounded" style="background: linear-gradient(90deg, #ebe8e1, #f5f3ee, #e2ded6);"></span>
+              <span class="font-medium">拋光磚</span>
+              <span class="text-[11px] text-[var(--muted-foreground)]">60×60cm</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Section 3: Wall Height Mode -->
+        <section class="space-y-2 pt-3 border-t border-[var(--border)]">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">牆面剖面高度</h2>
+            <span id="wall-height-readout" class="text-xs font-mono text-[var(--foreground)]">145 cm（剖面）</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button data-wall="low" class="wall-btn px-2 py-1.5 rounded-md border text-xs font-medium transition">低牆 45cm</button>
+            <button data-wall="cut" class="wall-btn px-2 py-1.5 rounded-md border text-xs font-medium transition">剖面 145cm</button>
+            <button data-wall="full" class="wall-btn px-2 py-1.5 rounded-md border text-xs font-medium transition">全高 285cm</button>
+          </div>
+        </section>
+
+        <!-- Section 4: Selected Room Inspector -->
+        <section class="space-y-2.5 pt-3 border-t border-[var(--border)]">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">空間詳情檢視</h2>
+            <span id="room-area-badge" class="text-xs font-mono px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">實坪 ~20.4 坪</span>
+          </div>
+          <div id="room-info-card" class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-2 text-xs">
+            <div class="flex items-center justify-between">
+              <span id="info-title" class="text-sm font-semibold text-[var(--foreground)]">2F-F3 全戶概覽</span>
+              <span id="info-dims" class="font-mono text-[var(--muted-foreground)]">940 × 820 cm</span>
+            </div>
+            <p id="info-desc" class="text-[var(--muted-foreground)] leading-relaxed">
+              標準層樓高 305 cm（室內淨高約 281–285 cm），外牆與隔戶牆為 15 cm RC 牆，室內採乾式石膏板輕隔間。點擊畫面中的空間標籤可飛行聚焦檢視各區尺寸與配置。
+            </p>
+            <ul id="info-bullets" class="space-y-1 text-[var(--foreground)] pt-1 border-t border-[var(--border)]">
+              <li>• 室內實坪約 20.4 坪｜前陽台 1.7 坪｜工陽 2.2 坪</li>
+              <li>• 2F 專屬右上角露台約 1.8 坪，全戶門窗皆配防盜磁簧</li>
+              <li>• 前陽台設消防緩降機（依法不可取消）</li>
+              <li>• 臥室 2 外牆預留 2 組 220V 冷氣室外機電源</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- Section 5: Room Quick List -->
+        <section class="space-y-1.5 pt-3 border-t border-[var(--border)]">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">各空間尺寸速查</h2>
+          <div id="room-list" class="grid grid-cols-2 gap-1 text-xs"></div>
+        </section>
+
+      </div>
+    </aside>
+  </div>
+
+<script>
+(() => {
+  // =========================================================================
+  // 1. EXACT ARCHITECTURAL DATA FOR 總太聚作 2F-F3 (Extracted from CAD PDF, cm)
+  //    Origin centered at (540, 0, 470) cm -> scaled to meters (/ 100)
+  // =========================================================================
+  const OX = 540, OZ = 470;
+  const toW = (x, y, z) => [(x - OX) / 100, y / 100, (z - OZ) / 100];
+
+  const ROOMS = [
+    {
+      id: 'living', name: '客廳／餐廳', short: '客餐廳', dims: '327 × 774 cm', area: '8.3 坪',
+      center: [165, 95, 530], cam: { az: -0.68, el: 0.52, dist: 8.2, target: [-3.4, 0.9, 0.6] },
+      desc: '玄關進門直通開放式餐客廳，客廳外接前陽台 10mm 落地窗，面寬約 327 cm，採光開闊。',
+      bullets: [
+        '玄關左側為總配電盤／弱電箱與 One Touch 全關開關',
+        '落地窗上方頂板預留網路攝影機空管與出線口',
+        '冷氣配置：Panasonic CS-RX63JA2（6.3 kW，安裝於前陽台落地窗正上方）',
+        '客廳左側牆面預留 TV＋網路(C)＋雙插座，適合規劃電視主牆'
+      ]
+    },
+    {
+      id: 'kitchen', name: 'L 型廚房', short: '廚房', dims: '241 × 163 cm', area: '1.2 坪',
+      center: [285, 100, 95], cam: { az: 0.45, el: 0.62, dist: 5.8, target: [-2.5, 0.9, -3.7] },
+      desc: '開放式 L 型廚具配置（上下櫃、三機、水槽、烤玻），左側輕隔間內為冰箱專屬位置。',
+      bullets: [
+        '冰箱位預留 110V 停電可供電插座（H:30）',
+        '隔間外側（餐廳側）預留電器專迴插座（H:120）可擺電器櫃',
+        '廚下預留洗碗機地板排水口；廚具後方通往後工作陽台三合一門',
+        '支撐 L 型上下櫃的隔間牆須保留（除非整套退廚具）'
+      ]
+    },
+    {
+      id: 'master', name: '主臥室', short: '主臥室', dims: '302 × 363 cm', area: '3.3 坪',
+      center: [790, 95, 635], cam: { az: 0.65, el: 0.52, dist: 6.5, target: [2.5, 0.9, 1.5] },
+      desc: '位於東南側（圖面右下），方正寬敞可擺放 Queen Size 雙人床、整面衣櫃及梳妝台，內接主衛浴。',
+      bullets: [
+        '主臥冷氣：CS-RX28JA2（2.8 kW），排水位於上方靠主浴側，距室外機較遠',
+        '靠窗牆面配有緊急求救按鈕（H:120）與 2F 防盜磁簧',
+        '門口與床頭規劃雙切開關（S3），右側牆配 TV＋網路(C)',
+        '與臥室 2 之間為乾式輕隔間，壁掛電視建議加強木作背板'
+      ]
+    },
+    {
+      id: 'bed1', name: '臥室 1', short: '臥室1', dims: '340 × 267 cm', area: '2.8 坪',
+      center: [660, 95, 315], cam: { az: -0.35, el: 0.62, dist: 5.8, target: [1.2, 0.9, -1.5] },
+      desc: '夾於客浴與主浴之間，面寬達 340 cm，對外窗面向後工作陽台。',
+      bullets: [
+        '冷氣配置：CS-RX22JA2（2.2 kW），冷媒管需經走道穿樑套管連至臥2外側',
+        '與客浴共用牆面配 TV＋網路(C) 插座，右側配電話與一般插座',
+        '窗戶配 2F 防盜磁簧；下側隔間牆（走道側）屬可變動輕隔間'
+      ]
+    },
+    {
+      id: 'bed2', name: '臥室 2（雙高架床＋門上空調）', short: '臥室2', dims: '289 × 261 cm', area: '2.3 坪',
+      center: [482, 115, 685], cam: { az: -0.18, el: 0.44, dist: 5.2, target: [-0.55, 1.18, 2.05] },
+      desc: '左右各配置 1 組 100×200 cm 高架床（床下淨高 162 cm），中間保留 89 cm 走道；書桌與衣櫃採對角錯開配置，空調置於房門正上方沿走道送風。',
+      bullets: [
+        '空調位於房門正上方（X: 404–486, H: 222–250 cm），沿中央 89 cm 走道送風不直吹臉',
+        '房門改為走道側橫移拉門（滑門），完全避開左床床尾干涉',
+        '右床書桌靠南側窗邊採光佳；左床書桌靠北側，兩人坐椅錯開 80 cm 不互撞',
+        '上鋪床面高 185 cm，建議搭配開啟「結構大樑」與「全高 285cm」檢視樑下與窗邊護欄'
+      ]
+    },
+    {
+      id: 'mbath', name: '主衛浴（有窗／浴缸）', short: '主衛浴', dims: '172 × 267 cm', area: '1.4 坪',
+      center: [925, 95, 315], cam: { az: 0.9, el: 0.68, dist: 5.0, target: [3.8, 0.9, -1.5] },
+      desc: '標配嵌入式浴缸（附 60cm 擋片）、單體馬桶＋電腦馬桶蓋、面盆浴櫃與 220V 多功能暖風機。',
+      bullets: [
+        '右側開有 6mm 對外推射窗，通風採光佳（配防盜磁簧）',
+        '防水層標準：乾區施作高 150 cm，浴缸濕區至大樑底',
+        '浴室大小及排水管路位置依大樓整體規劃不可變動'
+      ]
+    },
+    {
+      id: 'gbath', name: '客衛浴（乾濕分離）', short: '客衛浴', dims: '142 × 267 cm', area: '1.2 坪',
+      center: [410, 95, 325], cam: { az: -0.5, el: 0.72, dist: 5.0, target: [-1.2, 0.9, -1.4] },
+      desc: '位於餐廳與臥室 1 之間，採三件式乾濕分離（PS 板淋浴拉門）、分體馬桶與面盆下浴櫃。',
+      bullets: [
+        '左上角內含 41 × 97 cm 大樓管道間（不可更動）',
+        '無對外窗，頂板配置 110V 獨立開關抽風機（SF）接入管道間',
+        '馬桶旁預留 H:40 單暗插座（附漏電斷路器），日後可升級免治馬桶'
+      ]
+    },
+    {
+      id: 'fbalc', name: '前陽台（含緩降機）', short: '前陽台', dims: '309 × 180 cm', area: '1.7 坪',
+      center: [195, 85, 930], cam: { az: -0.45, el: 0.45, dist: 6.2, target: [-3.2, 0.8, 4.4] },
+      desc: '客廳 10mm 大面落地窗外接前陽台，右側欄杆旁設有消防逃生緩降機。',
+      bullets: [
+        '消防緩降機依法不可拆除，擺放植栽或櫃體須預留操作淨空區',
+        '左側牆面配 110V 防雨型插座（H:90）與水龍頭（H:60）',
+        '依法不可裝設一般鐵窗，若有安全需求交屋後可加裝隱形鐵窗'
+      ]
+    },
+    {
+      id: 'wbalc', name: '後工作陽台', short: '工作陽台', dims: '456 × 163 cm', area: '2.2 坪',
+      center: [555, 90, 85], cam: { az: 2.65, el: 0.56, dist: 6.8, target: [0.5, 0.9, -3.9] },
+      desc: '由廚房三合一門進出，集中配置洗滌槽、洗衣機位、天花板曬衣架與天然瓦斯熱水器。',
+      bullets: [
+        '瓦斯熱水器（GH）旁配 110V 停電可供電防雨插座（強制排氣用）',
+        '洗衣機區配專用冷水水龍頭（H:110）、2" 落水頭與防雨插座',
+        '右半段（靠露台側）平面圖標示「X」區塊，使用時需依現場結構確認'
+      ]
+    },
+    {
+      id: 'terrace', name: '2F 專屬露台', short: '2F露台', dims: '235 × 257 cm', area: '1.8 坪',
+      center: [1080, 75, 85], cam: { az: 1.95, el: 0.52, dist: 6.5, target: [5.2, 0.8, -3.7] },
+      desc: '2F-F3 特有的戶外露台空間，位於主衛浴上方、工作陽台右側，適合規劃空中花園或休憩區。',
+      bullets: [
+        '標準層（3F 以上）無此露台，屬 2F 戶別特色空間',
+        '圖面顯示露台與工作陽台間有結構柱隔開，建議實地確認進出動線與排水坡度',
+        '上方為樓上陽台／外牆投影，應注意高樓層墜物防護與露台防水層保養'
+      ]
+    }
+  ];
+
+  // =========================================================================
+  // 2. WEBGL ENGINE (Zero-dependency, Hardware Z-buffered, Procedural Shaders)
+  // =========================================================================
+  const canvas = document.getElementById('gl-canvas');
+  const gl = canvas.getContext('webgl', { antialias: true, alpha: false, preserveDrawingBuffer: false });
+
+  if (!gl) {
+    document.getElementById('viewport').innerHTML =
+      '<div class="p-6 text-sm text-[var(--error)]">您的瀏覽器目前未啟用 WebGL，無法顯示 3D 模型。</div>';
+    return;
+  }
+
+  // Vertex Shader
+  const VS_SRC = `
+    attribute vec3 aPos;
+    attribute vec3 aNorm;
+    attribute vec4 aCol;
+    attribute float aMat;
+
+    uniform mat4 uMVP;
+    uniform mat4 uModel;
+
+    varying vec3 vWorldPos;
+    varying vec3 vNorm;
+    varying vec4 vCol;
+    varying float vMat;
+
+    void main() {
+      vec4 wp = uModel * vec4(aPos, 1.0);
+      vWorldPos = wp.xyz;
+      vNorm = normalize(mat3(uModel) * aNorm);
+      vCol = aCol;
+      vMat = aMat;
+      gl_Position = uMVP * wp;
+    }
+  `;
+
+  // Fragment Shader with Procedural Nordic Oak Wood, Ceramic Tiles & Soft Architectural Lighting
+  const FS_SRC = `
+    precision mediump float;
+
+    varying vec3 vWorldPos;
+    varying vec3 vNorm;
+    varying vec4 vCol;
+    varying float vMat;
+
+    uniform vec3 uCamPos;
+    uniform float uLightTheme;
+
+    float hash(vec2 p) {
+      return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+    }
+
+    void main() {
+      vec3 N = normalize(vNorm);
+      vec3 V = normalize(uCamPos - vWorldPos);
+      vec3 baseCol = vCol.rgb;
+      float alpha = vCol.a;
+      float specStrength = 0.08;
+      float shininess = 24.0;
+
+      // Material IDs:
+      // 0: matte plaster / painted wall / general
+      // 1: Wood planks (flooring — Berlin Oak / Munich Oak)
+      // 2: 60x60cm Porcelain Floor Tile
+      // 3: Bathroom / Balcony 30x30cm Tile
+      // 4: Nordic light wood furniture (fine grain)
+      // 5: Glass / Glossy Ceramic / Mirror
+      // 6: Emissive / Accent Pipe / Indicator (AC pipes, MEP)
+      // 7: Soft fabric / rug
+
+      int m = int(vMat + 0.5);
+
+      if (m == 1) {
+        // Wood planks running along Z (length ~1.2m, width ~0.18m)
+        float plankW = 0.18;
+        float plankL = 1.25;
+        float colIdx = floor(vWorldPos.x / plankW);
+        float rowOffset = hash(vec2(colIdx, 3.1)) * plankL;
+        float rowIdx = floor((vWorldPos.z + rowOffset) / plankL);
+        float px = fract(vWorldPos.x / plankW);
+        float pz = fract((vWorldPos.z + rowOffset) / plankL);
+
+        // Subtle plank-to-plank variation
+        float tone = (hash(vec2(colIdx, rowIdx)) - 0.5) * 0.08;
+        // Fine wood grain
+        float grain = sin((vWorldPos.x * 95.0) + sin(vWorldPos.z * 5.0 + colIdx) * 1.4) * 0.022;
+        baseCol += vec3(tone + grain);
+
+        // Crisp bevel seam lines
+        float seamX = smoothstep(0.0, 0.025, px) * smoothstep(1.0, 0.975, px);
+        float seamZ = smoothstep(0.0, 0.008, pz) * smoothstep(1.0, 0.992, pz);
+        float seam = mix(0.84, 1.0, seamX * seamZ);
+        baseCol *= seam;
+        specStrength = 0.16;
+        shininess = 36.0;
+      } else if (m == 2) {
+        // 60x60 cm Glossy Porcelain Tile
+        vec2 g = fract(vWorldPos.xz / 0.60);
+        float line = smoothstep(0.0, 0.014, g.x) * smoothstep(1.0, 0.986, g.x) *
+                     smoothstep(0.0, 0.014, g.y) * smoothstep(1.0, 0.986, g.y);
+        float marble = sin(vWorldPos.x * 4.5 + sin(vWorldPos.z * 3.8) * 1.5) * 0.018;
+        baseCol = mix(baseCol * 0.86, baseCol + vec3(marble), line);
+        specStrength = 0.34;
+        shininess = 64.0;
+      } else if (m == 3) {
+        // 30x30 cm Bathroom / Balcony Ceramic Tile
+        vec2 g = fract(vWorldPos.xz / 0.30);
+        float line = smoothstep(0.0, 0.025, g.x) * smoothstep(1.0, 0.975, g.x) *
+                     smoothstep(0.0, 0.025, g.y) * smoothstep(1.0, 0.975, g.y);
+        baseCol = mix(baseCol * 0.84, baseCol, line);
+        specStrength = 0.14;
+        shininess = 28.0;
+      } else if (m == 4) {
+        // Nordic Wood Furniture Grain
+        float g = sin((vWorldPos.x + vWorldPos.z) * 55.0 + vWorldPos.y * 12.0) * 0.02;
+        baseCol += vec3(g);
+        specStrength = 0.12;
+        shininess = 28.0;
+      } else if (m == 5) {
+        // Glass / Glossy Ceramic
+        specStrength = 0.55;
+        shininess = 96.0;
+      } else if (m == 7) {
+        // Woven Fabric / Rug subtle texture
+        float weave = (sin(vWorldPos.x * 110.0) * sin(vWorldPos.z * 110.0)) * 0.018;
+        baseCol += vec3(weave);
+        specStrength = 0.03;
+      }
+
+      if (m == 6) {
+        // Bright semi-emissive engineering overlay (AC pipes, beams, indicators)
+        vec3 L1 = normalize(vec3(0.45, 0.85, 0.35));
+        float d = max(dot(N, L1), 0.0) * 0.35 + 0.65;
+        gl_FragColor = vec4(baseCol * d, alpha);
+        return;
+      }
+
+      // Three-point warm architectural studio lighting
+      vec3 sunDir = normalize(vec3(0.52, 0.88, 0.42));
+      vec3 fillDir = normalize(vec3(-0.65, 0.55, -0.45));
+      vec3 rimDir = normalize(vec3(-0.2, 0.4, 0.85));
+
+      float diff1 = max(dot(N, sunDir), 0.0);
+      float diff2 = max(dot(N, fillDir), 0.0);
+      float diff3 = max(dot(N, rimDir), 0.0);
+
+      // Hemisphere ambient (warm sky, neutral warm floor bounce)
+      vec3 skyCol = uLightTheme > 0.5 ? vec3(0.98, 0.97, 0.94) : vec3(0.86, 0.90, 0.96);
+      vec3 gndCol = vec3(0.68, 0.64, 0.58);
+      vec3 hemi = mix(gndCol, skyCol, N.y * 0.5 + 0.5);
+
+      // Subtle vertical AO near floor for grounded realism
+      float ao = mix(0.84, 1.0, smoothstep(0.0, 0.38, vWorldPos.y));
+      if (abs(N.y) > 0.85 && vWorldPos.y < 0.05) ao = 1.0;
+
+      // Specular highlight
+      vec3 H = normalize(sunDir + V);
+      float spec = pow(max(dot(N, H), 0.0), shininess) * specStrength;
+
+      vec3 light = hemi * 0.52
+                 + vec3(1.00, 0.96, 0.90) * diff1 * 0.52
+                 + vec3(0.86, 0.91, 0.98) * diff2 * 0.22
+                 + vec3(0.95, 0.92, 0.88) * diff3 * 0.08;
+
+      vec3 finalCol = baseCol * light * ao + vec3(spec);
+
+      // Subtle fresnel sheen on glass
+      if (m == 5 && alpha < 0.95) {
+        float fres = pow(1.0 - max(dot(N, V), 0.0), 2.5);
+        finalCol += vec3(0.28, 0.35, 0.42) * fres;
+        alpha = clamp(alpha + fres * 0.28, 0.15, 0.82);
+      }
+
+      gl_FragColor = vec4(finalCol, alpha);
+    }
+  `;
+
+  // Simple Line Shader for Crisp Architectural Edge Lines
+  const LINE_VS = `
+    attribute vec3 aPos;
+    attribute vec4 aCol;
+    uniform mat4 uMVP;
+    varying vec4 vCol;
+    void main() {
+      vCol = aCol;
+      gl_Position = uMVP * vec4(aPos, 1.0);
+    }
+  `;
+  const LINE_FS = `
+    precision mediump float;
+    varying vec4 vCol;
+    void main() { gl_FragColor = vCol; }
+  `;
+
+  function compileShader(type, src) {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      console.error('Shader error:', gl.getShaderInfoLog(sh));
+    }
+    return sh;
+  }
+
+  function createProgram(vs, fs) {
+    const prog = gl.createProgram();
+    gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, vs));
+    gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, fs));
+    gl.linkProgram(prog);
+    return prog;
+  }
+
+  const meshProg = createProgram(VS_SRC, FS_SRC);
+  const lineProg = createProgram(LINE_VS, LINE_FS);
+
+  // Matrix Math Helpers (Column-major Float32Array)
+  const M4 = {
+    identity: () => new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]),
+    perspective(fovy, aspect, near, far) {
+      const f = 1.0 / Math.tan(fovy / 2);
+      const nf = 1 / (near - far);
+      return new Float32Array([
+        f / aspect, 0, 0, 0,
+        0, f, 0, 0,
+        0, 0, (far + near) * nf, -1,
+        0, 0, 2 * far * near * nf, 0
+      ]);
+    },
+    lookAt(eye, target, up) {
+      let zx = eye[0]-target[0], zy = eye[1]-target[1], zz = eye[2]-target[2];
+      let zl = Math.hypot(zx, zy, zz) || 1; zx /= zl; zy /= zl; zz /= zl;
+      let xx = up[1]*zz - up[2]*zy, xy = up[2]*zx - up[0]*zz, xz = up[0]*zy - up[1]*zx;
+      let xl = Math.hypot(xx, xy, xz) || 1; xx /= xl; xy /= xl; xz /= xl;
+      let yx = zy*xz - zz*xy, yy = zz*xx - zx*xz, yz = zx*xy - zy*xx;
+      return new Float32Array([
+        xx, yx, zx, 0,
+        xy, yy, zy, 0,
+        xz, yz, zz, 0,
+        -(xx*eye[0]+xy*eye[1]+xz*eye[2]),
+        -(yx*eye[0]+yy*eye[1]+yz*eye[2]),
+        -(zx*eye[0]+zy*eye[1]+zz*eye[2]),
+        1
+      ]);
+    },
+    mul(a, b) {
+      const out = new Float32Array(16);
+      for (let c = 0; c < 4; c++) {
+        for (let r = 0; r < 4; r++) {
+          out[c*4+r] = a[0*4+r]*b[c*4+0] + a[1*4+r]*b[c*4+1] + a[2*4+r]*b[c*4+2] + a[3*4+r]*b[c*4+3];
+        }
+      }
+      return out;
+    },
+    project(pt, mvp, w, h) {
+      const x = pt[0], y = pt[1], z = pt[2];
+      const cx = mvp[0]*x + mvp[4]*y + mvp[8]*z + mvp[12];
+      const cy = mvp[1]*x + mvp[5]*y + mvp[9]*z + mvp[13];
+      const cz = mvp[2]*x + mvp[6]*y + mvp[10]*z + mvp[14];
+      const cw = mvp[3]*x + mvp[7]*y + mvp[11]*z + mvp[15];
+      if (cw <= 0.05) return null;
+      return {
+        x: (cx / cw * 0.5 + 0.5) * w,
+        y: (-cy / cw * 0.5 + 0.5) * h,
+        z: cz / cw
+      };
+    }
+  };
+
+  // =========================================================================
+  // 3. GEOMETRY BUILDER (Layer-based Mesh + Line Batches)
+  // =========================================================================
+  function createBuilder() {
+    return {
+      opaque: [],       // [px,py,pz, nx,ny,nz, r,g,b,a, mat]
+      transparent: [],
+      lines: []         // [px,py,pz, r,g,b,a]
+    };
+  }
+
+  function pushTri(arr, p0, p1, p2, n, col, mat) {
+    const r = col[0], g = col[1], b = col[2], a = col[3] ?? 1.0;
+    arr.push(
+      p0[0], p0[1], p0[2], n[0], n[1], n[2], r, g, b, a, mat,
+      p1[0], p1[1], p1[2], n[0], n[1], n[2], r, g, b, a, mat,
+      p2[0], p2[1], p2[2], n[0], n[1], n[2], r, g, b, a, mat
+    );
+  }
+
+  function pushQuad(arr, p0, p1, p2, p3, n, col, mat) {
+    pushTri(arr, p0, p1, p2, n, col, mat);
+    pushTri(arr, p0, p2, p3, n, col, mat);
+  }
+
+  // Add an axis-aligned box in centimeter coordinates!
+  function addBox(b, x1, y1, z1, x2, y2, z2, col, mat = 0, addEdges = false, edgeCol = [0.22, 0.21, 0.19, 0.35]) {
+    if (x2 < x1) [x1, x2] = [x2, x1];
+    if (y2 < y1) [y1, y2] = [y2, y1];
+    if (z2 < z1) [z1, z2] = [z2, z1];
+    const [ax, ay, az] = toW(x1, y1, z1);
+    const [bx, by, bz] = toW(x2, y2, z2);
+    const a = col[3] ?? 1.0;
+    const dst = a < 0.99 ? b.transparent : b.opaque;
+
+    const p000 = [ax, ay, az], p100 = [bx, ay, az], p110 = [bx, by, az], p010 = [ax, by, az];
+    const p001 = [ax, ay, bz], p101 = [bx, ay, bz], p111 = [bx, by, bz], p011 = [ax, by, bz];
+
+    pushQuad(dst, p010, p110, p111, p011, [0, 1, 0], col, mat);  // Top +Y
+    pushQuad(dst, p001, p101, p100, p000, [0,-1, 0], col, mat);  // Bottom -Y
+    pushQuad(dst, p001, p101, p111, p011, [0, 0, 1], col, mat);  // South +Z
+    pushQuad(dst, p100, p000, p010, p110, [0, 0,-1], col, mat);  // North -Z
+    pushQuad(dst, p101, p100, p110, p111, [1, 0, 0], col, mat);  // East +X
+    pushQuad(dst, p000, p001, p011, p010, [-1,0, 0], col, mat);  // West -X
+
+    if (addEdges) {
+      const e = [
+        [p000,p100],[p100,p101],[p101,p001],[p001,p000],
+        [p010,p110],[p110,p111],[p111,p011],[p011,p010],
+        [p000,p010],[p100,p110],[p101,p111],[p001,p011]
+      ];
+      for (const [u, v] of e) {
+        b.lines.push(u[0],u[1],u[2], edgeCol[0],edgeCol[1],edgeCol[2],edgeCol[3],
+                     v[0],v[1],v[2], edgeCol[0],edgeCol[1],edgeCol[2],edgeCol[3]);
+      }
+    }
+  }
+
+  // Add a 3D pipe/cylinder segment between two cm points
+  function addTube(b, p1cm, p2cm, radCm, col, mat = 6, segs = 10) {
+    const p1 = toW(p1cm[0], p1cm[1], p1cm[2]);
+    const p2 = toW(p2cm[0], p2cm[1], p2cm[2]);
+    const r = radCm / 100;
+    const dx = p2[0]-p1[0], dy = p2[1]-p1[1], dz = p2[2]-p1[2];
+    const len = Math.hypot(dx, dy, dz);
+    if (len < 0.001) return;
+    const axis = [dx/len, dy/len, dz/len];
+    const up = Math.abs(axis[1]) < 0.9 ? [0,1,0] : [1,0,0];
+    // tangent u = normalize(cross(up, axis))
+    let ux = up[1]*axis[2]-up[2]*axis[1], uy = up[2]*axis[0]-up[0]*axis[2], uz = up[0]*axis[1]-up[1]*axis[0];
+    const ul = Math.hypot(ux, uy, uz) || 1; ux /= ul; uy /= ul; uz /= ul;
+    const vx = axis[1]*uz-axis[2]*uy, vy = axis[2]*ux-axis[0]*uz, vz = axis[0]*uy-axis[1]*ux;
+
+    const a = col[3] ?? 1.0;
+    const dst = a < 0.99 ? b.transparent : b.opaque;
+    for (let i = 0; i < segs; i++) {
+      const t0 = (i / segs) * Math.PI * 2;
+      const t1 = ((i + 1) / segs) * Math.PI * 2;
+      const c0 = Math.cos(t0), s0 = Math.sin(t0);
+      const c1 = Math.cos(t1), s1 = Math.sin(t1);
+      const n0 = [ux*c0 + vx*s0, uy*c0 + vy*s0, uz*c0 + vz*s0];
+      const n1 = [ux*c1 + vx*s1, uy*c1 + vy*s1, uz*c1 + vz*s1];
+      const a0 = [p1[0]+n0[0]*r, p1[1]+n0[1]*r, p1[2]+n0[2]*r];
+      const a1 = [p1[0]+n1[0]*r, p1[1]+n1[1]*r, p1[2]+n1[2]*r];
+      const b0 = [p2[0]+n0[0]*r, p2[1]+n0[1]*r, p2[2]+n0[2]*r];
+      const b1 = [p2[0]+n1[0]*r, p2[1]+n1[1]*r, p2[2]+n1[2]*r];
+      const nm = [(n0[0]+n1[0])*0.5, (n0[1]+n1[1])*0.5, (n0[2]+n1[2])*0.5];
+      pushQuad(dst, a0, a1, b1, b0, nm, col, mat);
+    }
+  }
+
+  // Add a polyline pipe with corner spheres/boxes
+  function addPipePath(b, pts, radCm, col, mat = 6) {
+    for (let i = 0; i < pts.length - 1; i++) {
+      addTube(b, pts[i], pts[i+1], radCm, col, mat, 8);
+      if (i > 0) {
+        const p = pts[i];
+        addBox(b, p[0]-radCm, p[1]-radCm, p[2]-radCm, p[0]+radCm, p[1]+radCm, p[2]+radCm, col, mat, false);
+      }
+    }
+  }
+
+  // Add a vertical cylinder (for stools, lamps, planters, toilet bowls, etc.)
+  function addCylY(b, cx, y1, y2, cz, radCm, col, mat = 0, segs = 12) {
+    addTube(b, [cx, y1, cz], [cx, y2, cz], radCm, col, mat, segs);
+    // Cap top
+    const pCenter = toW(cx, y2, cz);
+    const r = radCm / 100;
+    const dst = (col[3] ?? 1.0) < 0.99 ? b.transparent : b.opaque;
+    for (let i = 0; i < segs; i++) {
+      const t0 = (i / segs) * Math.PI * 2;
+      const t1 = ((i + 1) / segs) * Math.PI * 2;
+      pushTri(dst,
+        pCenter,
+        [pCenter[0] + Math.cos(t0)*r, pCenter[1], pCenter[2] + Math.sin(t0)*r],
+        [pCenter[0] + Math.cos(t1)*r, pCenter[1], pCenter[2] + Math.sin(t1)*r],
+        [0, 1, 0], col, mat
+      );
+    }
+  }
+
+  function uploadBatch(builder) {
+    function makeBuf(arr, stride) {
+      if (!arr.length) return null;
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW);
+      return { buf, count: arr.length / stride };
+    }
+    return {
+      opaque: makeBuf(builder.opaque, 11),
+      transparent: makeBuf(builder.transparent, 11),
+      lines: makeBuf(builder.lines, 7)
+    };
+  }
+
+  // =========================================================================
+  // 4. BUILD 2F-F3 ARCHITECTURAL LAYERS
+  // =========================================================================
+  const PALETTE = {
+    berlin: [0.85, 0.78, 0.67, 1],    // KV2922 柏林橡木 (淺色北歐木地板)
+    munich: [0.34, 0.30, 0.27, 1],    // KV2853 慕尼黑橡 (深色木地板)
+    tile:   [0.92, 0.90, 0.86, 1],    // 60x60 拋光石英磚
+    rcWall: [0.91, 0.89, 0.86, 1],    // RC 結構牆（暖白灰）
+    inWall: [0.96, 0.95, 0.92, 1],    // 室內乾式輕隔間（柔暖白）
+    column: [0.78, 0.76, 0.73, 1],    // RC 結構柱
+    slab:   [0.80, 0.78, 0.75, 1],    // 樓板基底側面
+    bathFl: [0.82, 0.81, 0.79, 1],    // 衛浴止滑磁磚
+    balcFl: [0.76, 0.75, 0.72, 1],    // 陽台地磚
+    terrFl: [0.75, 0.71, 0.64, 1],    // 2F 露台戶外地磚／木紋磚
+    kitchFl:[0.79, 0.78, 0.76, 1],    // 廚具下方灰色磚
+    oak:    [0.80, 0.69, 0.55, 1],    // 北歐原木傢俱
+    oakDk:  [0.64, 0.52, 0.39, 1],    // 深胡桃點綴木
+    sofa:   [0.82, 0.80, 0.77, 1],    // 淺灰燕麥布沙發
+    bed1:   [0.95, 0.94, 0.91, 1],    // 潔白床單
+    bed2:   [0.77, 0.73, 0.66, 1],    // 奶茶色被毯
+    bed3:   [0.69, 0.76, 0.74, 1],    // 鼠尾草綠點綴抱枕／床毯
+    white:  [0.97, 0.97, 0.96, 1],    // 潔具／白色櫃門
+    metal:  [0.42, 0.44, 0.46, 1],    // 鋁窗框／金屬五金
+    dark:   [0.18, 0.19, 0.21, 1],    // 電視螢幕／深鐵件
+    glass:  [0.68, 0.84, 0.90, 0.30], // 建築玻璃
+    plant:  [0.37, 0.55, 0.38, 1],    // 室內外植栽
+    terra:  [0.72, 0.48, 0.36, 1]     // 陶盆／暖色點綴
+  };
+
+  let state = {
+    floor: 'berlin',        // berlin | munich | tile
+    wallMode: 'cut',        // low (45) | cut (145) | full (285)
+    bed2Mode: 'doubleLoft', // doubleLoft | single
+    layers: {
+      furniture: true,
+      beams: false,
+      ac: true,
+      mep: false,
+      labels: true,
+      edges: true
+    },
+    activeRoom: 'bed2',
+    autoRotate: false
+  };
+
+  const wallHeightMap = { low: 45, cut: 145, full: 285 };
+
+  // Build Floor Slabs (dependent on floor material)
+  function buildFloorBatch(floorStyle) {
+    const b = createBuilder();
+    const mat = floorStyle === 'tile' ? 2 : 1;
+    const fCol = PALETTE[floorStyle];
+
+    // Structural Base Plinth (-22 to -2 cm)
+    addBox(b, -16, -22, 0, 956, -1, 835, PALETTE.slab, 0, true, [0.3,0.3,0.3,0.22]);
+    addBox(b, 840, -22, 163, 1028, -1, 462, PALETTE.slab, 0, false);
+    addBox(b, 28, -22, 834, 370, -1, 1030, PALETTE.slab, 0, true, [0.3,0.3,0.3,0.22]); // Front balcony slab
+    addBox(b, 368, -22, 834, 482, -1, 912, PALETTE.slab, 0, false); // AC platform slab
+    addBox(b, 862, -22, 818, 965, -1, 1070, PALETTE.slab, 0, false); // SE corner column wing
+    addBox(b, 963, -22, -57, 1215, -1, 230, PALETTE.slab, 0, true, [0.3,0.3,0.3,0.22]); // 2F Terrace slab
+
+    // Interior Living / Dining / Corridor / Entry Floor
+    addBox(b, 1, -1, 44, 329, 0, 819, fCol, mat, false);
+    addBox(b, 88, -1, 1, 156, 0, 46, fCol, mat, false); // Entry upper strip
+    addBox(b, 328, -1, 455, 638, 0, 548, fCol, mat, false); // Corridor
+    // Kitchen floor (grey tile under cabinets if wood floor, else porcelain tile)
+    const kCol = floorStyle === 'tile' ? fCol : PALETTE.kitchFl;
+    const kMat = floorStyle === 'tile' ? 2 : 3;
+    addBox(b, 166, -1, 1, 407, 0, 164, kCol, kMat, false);
+    addBox(b, 166, -1, 164, 329, 0, 245, fCol, mat, false);
+
+    // Private Bedrooms Floor (Master, Bed 1, Bed 2)
+    addBox(b, 490, -1, 179, 830, 0, 446, fCol, mat, false); // Bed 1
+    addBox(b, 338, -1, 557, 627, 0, 819, fCol, mat, false); // Bed 2
+    addBox(b, 637, -1, 455, 939, 0, 819, fCol, mat, false); // Master Bed
+
+    // Bathrooms (slightly recessed -1.5 cm waterproof step)
+    addBox(b, 338, -2.5, 179, 480, -0.8, 446, PALETTE.bathFl, 3, false); // Guest Bath
+    addBox(b, 840, -2.5, 179, 1012, -0.8, 446, PALETTE.bathFl, 3, false); // Master Bath
+
+    // Front Balcony, Work Balcony, AC Platform, 2F Terrace (recessed -2 cm)
+    addBox(b, 44, -3, 834, 354, -1.5, 1014, PALETTE.balcFl, 3, false); // Front balcony
+    addBox(b, 369, -3, 834, 480, -1.5, 895, [0.68,0.68,0.66,1], 3, false); // AC outdoor platform
+    addBox(b, 407, -3, 1, 863, -1.5, 164, PALETTE.balcFl, 3, false); // Work balcony
+    // X-void hatch area in work balcony right side
+    addBox(b, 698, -1.4, 8, 858, -1.0, 158, [0.58, 0.59, 0.57, 1], 0, true, [0.35,0.35,0.35,0.5]);
+    // 2F Exclusive Terrace (warm outdoor deck tiles)
+    addBox(b, 964, -3, -42, 1199, -1.2, 215, PALETTE.terrFl, 3, false);
+
+    return uploadBatch(b);
+  }
+
+  // Helper: Wall with Window Opening (respecting cut height)
+  function addWindowWallX(b, x1, x2, z1, z2, winX1, winX2, sillH, winTopH, H, col) {
+    // Left solid segment
+    if (winX1 > x1) addBox(b, x1, 0, z1, winX1, H, z2, col, 0, true);
+    // Right solid segment
+    if (x2 > winX2) addBox(b, winX2, 0, z1, x2, H, z2, col, 0, true);
+    // Sill under window
+    const actualSill = Math.min(sillH, H);
+    if (actualSill > 0) addBox(b, winX1, 0, z1, winX2, actualSill, z2, col, 0, true);
+    // Header above window (only in full mode or if H > winTopH)
+    if (H > winTopH) addBox(b, winX1, winTopH, z1, winX2, H, z2, col, 0, true);
+    // Aluminum frame & Glass
+    const gTop = Math.min(winTopH, H);
+    if (gTop > sillH + 4) {
+      const zm = (z1 + z2) / 2;
+      addBox(b, winX1, sillH, zm-2, winX2, sillH+4, zm+2, PALETTE.metal, 0, false);
+      addBox(b, winX1, gTop-4, zm-2, winX2, gTop, zm+2, PALETTE.metal, 0, false);
+      addBox(b, winX1, sillH, zm-2, winX1+4, gTop, zm+2, PALETTE.metal, 0, false);
+      addBox(b, winX2-4, sillH, zm-2, winX2, gTop, zm+2, PALETTE.metal, 0, false);
+      const xm = (winX1 + winX2) / 2;
+      addBox(b, xm-1.8, sillH+4, zm-1.8, xm+1.8, gTop-4, zm+1.8, PALETTE.metal, 0, false);
+      addBox(b, winX1+4, sillH+4, zm-0.8, winX2-4, gTop-4, zm+0.8, PALETTE.glass, 5, false);
+    }
+  }
+
+  function addWindowWallZ(b, x1, x2, z1, z2, winZ1, winZ2, sillH, winTopH, H, col) {
+    if (winZ1 > z1) addBox(b, x1, 0, z1, x2, H, winZ1, col, 0, true);
+    if (z2 > winZ2) addBox(b, x1, 0, winZ2, x2, H, z2, col, 0, true);
+    const actualSill = Math.min(sillH, H);
+    if (actualSill > 0) addBox(b, x1, 0, winZ1, x2, actualSill, winZ2, col, 0, true);
+    if (H > winTopH) addBox(b, x1, winTopH, winZ1, x2, H, winZ2, col, 0, true);
+    const gTop = Math.min(winTopH, H);
+    if (gTop > sillH + 4) {
+      const xm = (x1 + x2) / 2;
+      addBox(b, xm-2, sillH, winZ1, xm+2, sillH+4, winZ2, PALETTE.metal, 0, false);
+      addBox(b, xm-2, gTop-4, winZ1, xm+2, gTop, winZ2, PALETTE.metal, 0, false);
+      addBox(b, xm-2, sillH, winZ1, xm+2, gTop, winZ1+4, PALETTE.metal, 0, false);
+      addBox(b, xm-2, sillH, winZ2-4, xm+2, gTop, winZ2, PALETTE.metal, 0, false);
+      addBox(b, xm-0.8, sillH+4, winZ1+4, xm+0.8, gTop-4, winZ2-4, PALETTE.glass, 5, false);
+    }
+  }
+
+  // Helper: Interior wall with Door Opening (210 cm tall)
+  function addDoorWallX(b, x1, x2, z1, z2, dX1, dX2, H, col, swingDir = 1) {
+    if (dX1 > x1) addBox(b, x1, 0, z1, dX1, H, z2, col, 0, true);
+    if (x2 > dX2) addBox(b, dX2, 0, z1, x2, H, z2, col, 0, true);
+    if (H > 210) addBox(b, dX1, 210, z1, dX2, H, z2, col, 0, true);
+    // Subtle open wooden door leaf (45 deg or perpendicular slight ajar)
+    const dH = Math.min(208, H);
+    const frameW = 3;
+    addBox(b, dX1, 0, z1-1, dX1+frameW, dH, z2+1, PALETTE.oakDk, 4, false);
+    addBox(b, dX2-frameW, 0, z1-1, dX2, dH, z2+1, PALETTE.oakDk, 4, false);
+    // Open door leaf swung into room
+    const leafLen = Math.min(dX2 - dX1 - 6, 78);
+    if (swingDir > 0) {
+      addBox(b, dX1+3, 0, z2, dX1+7, dH, z2 + leafLen * 0.72, PALETTE.oak, 4, true);
+    } else {
+      addBox(b, dX1+3, 0, z1 - leafLen * 0.72, dX1+7, dH, z1, PALETTE.oak, 4, true);
+    }
+  }
+
+  // Build Walls, Columns, Windows, Doors & Railings
+  function buildStructureBatch(wallMode) {
+    const b = createBuilder();
+    const H = wallHeightMap[wallMode];
+    const colH = Math.min(H + 15, 290); // Columns slightly proud in cutaway for clarity
+
+    // 1. Four Major Structural RC Columns (101x101 cm)
+    addBox(b, -14, 0, -57, 88, colH, 45, PALETTE.column, 0, true);   // NW
+    addBox(b, 863, 0, -57, 964, colH, 45, PALETTE.column, 0, true);  // NE
+    addBox(b, -57, 0, 819, 45, colH, 920, PALETTE.column, 0, true);  // SW
+    addBox(b, 863, 0, 773, 964, colH, 920, PALETTE.column, 0, true); // SE
+    // SE architectural facade fin / shaft
+    addBox(b, 863, 0, 920, 964, Math.min(H, 120), 1052, [0.76,0.74,0.71,1], 0, true);
+
+    // 2. Outer RC Walls (15 cm)
+    // Left Party Wall (X: -14..1.5) with Main Entry Door (Z: 45..161)
+    addBox(b, -14, 0, 161, 1.5, H, 819, PALETTE.rcWall, 0, true);
+    if (H > 215) addBox(b, -14, 215, 45, 1.5, H, 161, PALETTE.rcWall, 0, true);
+    // Main Entrance Armored Door (closed/slightly ajar)
+    const entryH = Math.min(212, H);
+    addBox(b, -10, 0, 48, -3, entryH, 158, [0.32, 0.29, 0.27, 1], 4, true);
+
+    // North Outer Wall (Kitchen back wall X: 88..407, Z: -14..1.5)
+    addBox(b, 88, 0, -14, 407, H, 1.5, PALETTE.rcWall, 0, true);
+
+    // Work Balcony North Parapet + Railing (X: 407..863, Z: -14..1.5)
+    const railH = Math.min(115, Math.max(H, 45));
+    addBox(b, 407, 0, -14, 863, Math.min(95, railH), 1.5, PALETTE.rcWall, 0, true);
+    if (railH > 95) {
+      addBox(b, 407, 95, -9, 863, railH, -5, PALETTE.metal, 0, false);
+    }
+
+    // Work Balcony / Kitchen divider & Work Balcony South RC Wall (Z: 164..179)
+    // Kitchen-to-Balcony 3-in-1 Door at X: 328..407, Z: 156..164? Actually kitchen opens to work balcony at X: 407, Z: 1.5..164 (door at X: 407, Z: 78..164)
+    addBox(b, 407, 0, 1.5, 422, H, 78, PALETTE.rcWall, 0, true);
+    if (H > 210) addBox(b, 407, 210, 78, 422, H, 164, PALETTE.rcWall, 0, true);
+    // 3-in-1 balcony door (glass + frame)
+    addBox(b, 412, 0, 80, 417, Math.min(208, H), 162, PALETTE.metal, 0, false);
+    addBox(b, 413, 18, 86, 416, Math.min(198, H), 156, PALETTE.glass, 5, false);
+
+    // Wall separating Work Balcony from Guest Bath, Bed 1, Master Bath (Z: 164..179, X: 328..1027)
+    // Bedroom 1 Window at X: 625..785 (sill 90..210)
+    addWindowWallX(b, 328, 1027, 164, 179, 625, 785, 85, 210, H, PALETTE.rcWall);
+
+    // East Outer Wall: Master Bath (X: 1012..1027, Z: 179..461) with push-out window (Z: 278..339)
+    addWindowWallZ(b, 1012, 1027, 179, 461, 278, 339, 125, 205, H, PALETTE.rcWall);
+    // Step wall under Master Bath (Z: 446..461, X: 939..1012)
+    addBox(b, 939, 0, 446, 1012, H, 461, PALETTE.rcWall, 0, true);
+    // Master Bedroom East Outer Wall (X: 939..954, Z: 461..819)
+    addBox(b, 939, 0, 461, 954, H, 819, PALETTE.rcWall, 0, true);
+
+    // South Outer Wall (Z: 819..834, X: 45..863)
+    // Segment 1: Living room 10mm sliding glass door (X: 50..293, sill=0, top=225)
+    addWindowWallX(b, 45, 338, 819, 834, 52, 292, 2, 225, H, PALETTE.rcWall);
+    // Segment 2: Solid wall behind AC platform (X: 338..495)
+    addBox(b, 338, 0, 819, 495, H, 834, PALETTE.rcWall, 0, true);
+    // Segment 3: Bedroom 2 window (X: 500..622, sill 75..215)
+    addWindowWallX(b, 495, 640, 819, 834, 500, 622, 75, 215, H, PALETTE.rcWall);
+    // Segment 4: Master Bedroom window (X: 660..782, sill 75..215)
+    addWindowWallX(b, 640, 863, 819, 834, 660, 782, 75, 215, H, PALETTE.rcWall);
+
+    // 3. Front Balcony Railings & AC Platform Enclosure
+    const fbH = Math.min(115, Math.max(H, 45));
+    addBox(b, 29, 0, 920, 45, fbH, 1029, PALETTE.rcWall, 0, true);     // Left short parapet
+    addBox(b, 354, 0, 834, 369, fbH, 1029, PALETTE.rcWall, 0, true);   // Right divider wall
+    // Front Glass + Low Concrete Railing (Z: 1014..1029)
+    addBox(b, 45, 0, 1014, 354, Math.min(40, fbH), 1029, PALETTE.rcWall, 0, true);
+    if (fbH > 40) {
+      addBox(b, 45, 40, 1019, 354, fbH-5, 1023, PALETTE.glass, 5, false);
+      addBox(b, 45, fbH-5, 1017, 354, fbH, 1025, PALETTE.metal, 0, false);
+    }
+    // AC Outdoor Unit Alcove Grille (X: 369..480, Z: 834..910)
+    addBox(b, 480, 0, 834, 495, fbH, 920, PALETTE.rcWall, 0, true);
+    addBox(b, 369, 0, 895, 480, Math.min(30, fbH), 910, PALETTE.rcWall, 0, true);
+    // Louver slats for AC alcove
+    for (let ly = 40; ly < fbH; ly += 16) {
+      addBox(b, 370, ly, 901, 479, ly+3, 906, PALETTE.metal, 0, false);
+    }
+
+    // 4. 2F Exclusive Terrace Parapet Walls (NE corner X: 964..1215, Z: -57..230)
+    const tH = Math.min(110, Math.max(H, 45));
+    addBox(b, 964, 0, -57, 1215, tH, -42, PALETTE.rcWall, 0, true);  // North parapet
+    addBox(b, 1199, 0, -42, 1215, tH, 230, PALETTE.rcWall, 0, true); // East parapet
+    addBox(b, 1027, 0, 215, 1199, tH, 230, PALETTE.rcWall, 0, true); // South parapet
+
+    // 5. Interior Partition Walls (10 cm Drywall / 乾式輕隔間)
+    // Kitchen/Fridge partition (X: 156..166, Z: 1.5..243)
+    addBox(b, 156, 0, 1.5, 166, H, 243, PALETTE.inWall, 0, true);
+
+    // Guest Bath walls + Pipe Shaft (X: 338..379, Z: 179..276)
+    addBox(b, 328, 0, 179, 338, H, 456, PALETTE.inWall, 0, true); // West wall
+    addBox(b, 338, 0, 179, 379, H, 276, PALETTE.column, 0, true); // Pipe shaft solid
+    addBox(b, 480, 0, 179, 490, H, 456, PALETTE.inWall, 0, true); // East wall (between GBath & Bed1)
+    // Guest Bath South wall with 75cm door (X: 400..475)
+    addDoorWallX(b, 338, 480, 446, 456, 400, 475, H, PALETTE.inWall, -1);
+
+    // Bedroom 1 East wall (between Bed 1 & Master Bath: X: 830..840, Z: 179..456)
+    addBox(b, 830, 0, 179, 840, H, 456, PALETTE.inWall, 0, true);
+    // Bedroom 1 South wall with 90cm door (X: 492..582)
+    addDoorWallX(b, 490, 830, 446, 456, 492, 582, H, PALETTE.inWall, -1);
+
+    // Master Bath South wall with 75cm door (X: 842..915)
+    addDoorWallX(b, 840, 939, 446, 456, 842, 915, H, PALETTE.inWall, -1);
+
+    // Master Bedroom Entry Door (Z: 456..466 or diagonal/corridor divider at X: 590..668 -> wall from X: 637..670? Actually on floor plan, Master door sits at Z: 456..547 vertically at X ~ 630? Wait: check floor plan! Master door is hinged on top wall X: 590..670 swinging DOWN into Master!)
+    // Let's place Master Bedroom door frame cleanly across corridor entry (X: 592..678, Z: 456..466)
+    // Wait: corridor goes X: 328..637, Z: 456..547; Master Bed door is at X: 592..675 along Z=456..547! Looking at 2F-F3 plan: Bedroom 2 top wall is Z: 547..557 (X: 328..637), and the Master door swings down from Bed 1's bottom wall at X: 592..670! That means a short wing wall at X: 637, Z: 456..547 would block the swing; instead, the Master door IS on the Z=456..547 axis at X=637 or right at Z=547? Look closely at 2F-F3-建築平面圖.pdf: the quarter-circle swing for Master Bedroom is at Z=456..547 hinged at (X=590, Z=456) swinging down-right, closing against the vertical wall at X=637? No! The arc starts at (X=590, Z=456) and goes to X=670! That's a horizontal door at Z=456? Wait: Bedroom 1's wall is at Z=456! So the arc swinging DOWN from (X=600, Z=456) is the door to the Master Bedroom hinged at X=590, closing vertically down to Bed 2's top-right corner (X=637, Z=547)! YES! Vertical door across corridor at X: 627..637, Z: 456..547!
+    const mDoorH = Math.min(208, H);
+    addBox(b, 627, 0, 456, 637, mDoorH, 460, PALETTE.oakDk, 4, false);
+    addBox(b, 627, 0, 543, 637, mDoorH, 547, PALETTE.oakDk, 4, false);
+    if (H > 210) addBox(b, 627, 210, 456, 637, H, 547, PALETTE.inWall, 0, true);
+    // Open Master Bedroom door leaf swinging east into Master
+    addBox(b, 637, 0, 460, 698, mDoorH, 464, PALETTE.oak, 4, true);
+
+    // Bedroom 2 Walls (X: 328..338 West, X: 627..637 East, Z: 547..557 North with 90cm door X: 399..490)
+    addBox(b, 328, 0, 547, 338, H, 819, PALETTE.inWall, 0, true);
+    addBox(b, 627, 0, 547, 637, H, 819, PALETTE.inWall, 0, true);
+    if (state.bed2Mode === 'doubleLoft') {
+      // Sliding door on corridor side so door swing never clips the left loft bed!
+      addBox(b, 338, 0, 547, 399, H, 557, PALETTE.inWall, 0, true);
+      addBox(b, 490, 0, 547, 627, H, 557, PALETTE.inWall, 0, true);
+      if (H > 210) addBox(b, 399, 210, 547, 490, H, 557, PALETTE.inWall, 0, true);
+      const sdH = Math.min(208, H);
+      addBox(b, 399, 0, 546, 402, sdH, 558, PALETTE.oakDk, 4, false);
+      addBox(b, 487, 0, 546, 490, sdH, 558, PALETTE.oakDk, 4, false);
+      // Sliding door top rail + open door leaf parked on corridor side (X: 486..572)
+      addBox(b, 396, sdH, 541, 578, sdH+4, 547, PALETTE.metal, 0, false);
+      addBox(b, 488, 0, 542, 574, sdH, 546, PALETTE.oak, 4, true);
+    } else {
+      addDoorWallX(b, 338, 627, 547, 557, 399, 490, H, PALETTE.inWall, 1);
+    }
+
+    // 6. Emergency Fire Escape Descender (緩降機) on Front Balcony (Always visible as building fixture!)
+    // Mounted on south balcony floor/railing near X=275, Z=990
+    addBox(b, 260, 0, 978, 294, 46, 1006, [0.76, 0.22, 0.18, 1], 0, true); // Red descender cabinet
+    addTube(b, [277, 46, 992], [277, 132, 992], 2.5, [0.65, 0.67, 0.70, 1], 5, 10); // Support bracket post
+    addTube(b, [277, 132, 992], [277, 132, 1028], 2.2, [0.65, 0.67, 0.70, 1], 5, 10); // Arm extending out
+    addCylY(b, 277, 118, 130, 1022, 5.5, [0.85, 0.25, 0.20, 1], 0, 10); // Reel housing
+
+    return uploadBatch(b);
+  }
+
+  // Build Nordic Light Wood Furniture Layer
+  function buildFurnitureBatch() {
+    const b = createBuilder();
+
+    // ---- LIVING ROOM (客廳) ----
+    // Woven cream area rug
+    addBox(b, 75, 0.2, 545, 295, 1.4, 765, [0.89, 0.86, 0.81, 1], 7, false);
+    // L-Shaped Nordic Light-Grey Fabric Sofa (along Bedroom 2 wall X: 225..324, Z: 555..765)
+    addBox(b, 232, 10, 558, 322, 42, 755, PALETTE.sofa, 7, true);  // Main seat
+    addBox(b, 165, 10, 680, 232, 42, 755, PALETTE.sofa, 7, true);  // Chaise lounge extension
+    addBox(b, 304, 42, 558, 324, 78, 755, PALETTE.sofa, 7, true);  // Backrest
+    addBox(b, 232, 42, 558, 322, 60, 574, PALETTE.sofa, 7, false); // North armrest
+    addBox(b, 165, 42, 741, 322, 60, 755, PALETTE.sofa, 7, false); // South armrest
+    // Sofa oak legs
+    for (const [lx, lz] of [[236,562],[318,562],[170,750],[318,750]]) {
+      addBox(b, lx, 0, lz, lx+4, 10, lz+4, PALETTE.oakDk, 4, false);
+    }
+    // Decorative pillows
+    addBox(b, 290, 42, 588, 304, 68, 622, PALETTE.bed3, 7, false);
+    addBox(b, 290, 42, 645, 304, 68, 679, PALETTE.bed2, 7, false);
+    addBox(b, 290, 42, 700, 304, 68, 732, PALETTE.terra, 7, false);
+
+    // Nordic Oak Coffee Table
+    addBox(b, 128, 34, 595, 198, 38, 665, PALETTE.oak, 4, true);
+    for (const [lx, lz] of [[134,601],[190,601],[134,657],[190,657]]) {
+      addCylY(b, lx+2, 0, 34, lz+2, 2.2, PALETTE.oakDk, 4, 8);
+    }
+
+    // TV Console + 65" Wall-Mounted TV on West RC Wall (X: 2..46, Z: 540..760)
+    addBox(b, 3, 12, 545, 45, 44, 755, PALETTE.oak, 4, true);
+    addBox(b, 3, 44, 545, 45, 47, 755, PALETTE.white, 0, false);
+    addBox(b, 5, 76, 580, 11, 158, 722, PALETTE.dark, 5, true); // 65" TV screen
+
+    // Entryway Shoe Cabinet (left wall near entry X: 3..42, Z: 168..320)
+    addBox(b, 3, 0, 170, 42, 118, 310, PALETTE.white, 0, true);
+    addBox(b, 3, 118, 170, 43, 122, 310, PALETTE.oak, 4, false);
+
+    // Indoor Potted Fiddle-Leaf Fig next to TV / Balcony
+    addCylY(b, 28, 0, 32, 785, 14, PALETTE.terra, 0, 12);
+    addCylY(b, 28, 32, 108, 785, 22, PALETTE.plant, 0, 10);
+
+    // ---- DINING ROOM (餐廳) ----
+    // Nordic Oak Dining Table (X: 115..205, Z: 325..475)
+    addBox(b, 115, 71, 325, 205, 75, 475, PALETTE.oak, 4, true);
+    for (const [lx, lz] of [[121,331],[195,331],[121,465],[195,465]]) {
+      addBox(b, lx, 0, lz, lx+5, 71, lz+5, PALETTE.oakDk, 4, false);
+    }
+    // 4 Nordic Dining Chairs
+    for (const cz of [362, 438]) {
+      // West chairs
+      addBox(b, 72, 42, cz-20, 112, 46, cz+20, PALETTE.oak, 4, true);
+      addBox(b, 72, 46, cz-20, 77, 82, cz+20, PALETTE.oak, 4, false);
+      addBox(b, 74, 0, cz-18, 78, 42, cz-14, PALETTE.oakDk, 4, false);
+      addBox(b, 74, 0, cz+14, 78, 42, cz+18, PALETTE.oakDk, 4, false);
+      addBox(b, 106, 0, cz-18, 110, 42, cz-14, PALETTE.oakDk, 4, false);
+      addBox(b, 106, 0, cz+14, 110, 42, cz+18, PALETTE.oakDk, 4, false);
+      // East chairs
+      addBox(b, 208, 42, cz-20, 248, 46, cz+20, PALETTE.oak, 4, true);
+      addBox(b, 243, 46, cz-20, 248, 82, cz+20, PALETTE.oak, 4, false);
+      addBox(b, 210, 0, cz-18, 214, 42, cz-14, PALETTE.oakDk, 4, false);
+      addBox(b, 210, 0, cz+14, 214, 42, cz+18, PALETTE.oakDk, 4, false);
+      addBox(b, 242, 0, cz-18, 246, 42, cz-14, PALETTE.oakDk, 4, false);
+      addBox(b, 242, 0, cz+14, 246, 42, cz+18, PALETTE.oakDk, 4, false);
+    }
+    // Dining Sideboard / Appliance Counter (against Guest Bath West wall X: 280..326, Z: 270..410)
+    addBox(b, 282, 0, 275, 326, 86, 405, PALETTE.white, 0, true);
+    addBox(b, 280, 86, 275, 326, 90, 405, PALETTE.oak, 4, false);
+
+    // ---- L-SHAPED KITCHEN (L 型廚房) ----
+    // Lower Cabinets along North (X: 168..405, Z: 3..63) & West wing (X: 168..228, Z: 63..152)
+    addBox(b, 168, 0, 3, 405, 84, 62, PALETTE.oak, 4, true);
+    addBox(b, 168, 84, 3, 405, 88, 64, PALETTE.white, 5, false); // Countertop
+    addBox(b, 168, 0, 62, 228, 84, 150, PALETTE.oak, 4, true);
+    addBox(b, 168, 84, 62, 230, 88, 150, PALETTE.white, 5, false);
+    // Stainless Sink (on West wing) & Gas Stove (on North counter)
+    addBox(b, 178, 87, 82, 218, 90, 134, [0.68, 0.70, 0.72, 1], 5, true);
+    addBox(b, 315, 88, 10, 385, 91, 52, [0.22, 0.23, 0.25, 1], 5, true); // 2-burner gas stove
+    // Upper Cabinets (only if wall isn't low)
+    addBox(b, 168, 148, 3, 310, 215, 38, PALETTE.white, 0, true);
+    addBox(b, 314, 158, 3, 388, 178, 48, [0.76, 0.78, 0.80, 1], 5, true); // Range hood
+    // Refrigerator (in designated fridge alcove X: 168..242, Z: 165..238 — wait: fridge is on LEFT of kitchen partition X: 82..154? Look at 2F-F3 plan: fridge icon is at X: 168..228, Z: 70..145? Let's check: on 2F-F3 plan, the sink is at top-right X: 330..390, stove is next to it, and the rectangle at left of kitchen X: 168..228 is the FRIDGE! Let's place Fridge cleanly at X: 168..232, Z: 160..230 or inside alcove!)
+    // Look at 客變說明書 p.19: blue line is the lower half of the left kitchen wall (Z: 150..242), meaning fridge sits at X: 168..234, Z: 158..234!
+    addBox(b, 168, 0, 160, 234, 178, 234, [0.78, 0.80, 0.82, 1], 5, true);
+
+    // ---- MASTER BEDROOM (主臥室) ----
+    // Queen Size Bed (headboard against East wall X: 740..936, Z: 525..685)
+    addBox(b, 926, 0, 515, 937, 108, 695, PALETTE.oak, 4, true);    // Headboard
+    addBox(b, 742, 12, 525, 926, 36, 685, PALETTE.oak, 4, true);    // Bed frame
+    addBox(b, 746, 36, 529, 924, 56, 681, PALETTE.bed1, 7, false);  // Mattress
+    addBox(b, 744, 52, 527, 868, 59, 683, PALETTE.bed2, 7, true);   // Duvet blanket
+    addBox(b, 882, 56, 540, 920, 68, 598, PALETTE.white, 7, false); // Pillow 1
+    addBox(b, 882, 56, 612, 920, 68, 670, PALETTE.white, 7, false); // Pillow 2
+    // Twin Nightstands
+    addBox(b, 892, 0, 472, 936, 48, 512, PALETTE.oak, 4, true);
+    addBox(b, 892, 0, 698, 936, 48, 738, PALETTE.oak, 4, true);
+    // Floor-to-ceiling Wardrobe (along West wall X: 639..699, Z: 555..785)
+    addBox(b, 639, 0, 558, 699, 220, 795, PALETTE.white, 0, true);
+    addBox(b, 698, 0, 558, 700, 220, 636, PALETTE.oak, 4, false);   // Accent oak panel
+    // Vanity Desk under South Window (X: 745..855, Z: 765..815)
+    addBox(b, 745, 70, 765, 855, 74, 815, PALETTE.oak, 4, true);
+    addBox(b, 748, 0, 768, 753, 70, 812, PALETTE.oakDk, 4, false);
+    addBox(b, 847, 0, 768, 852, 70, 812, PALETTE.oakDk, 4, false);
+    addCylY(b, 800, 0, 44, 746, 16, PALETTE.sofa, 7, 12);
+
+    // ---- BEDROOM 1 (臥室 1) ----
+    // Standard Double Bed (headboard against East wall X: 642..828, Z: 225..375)
+    addBox(b, 818, 0, 220, 828, 100, 380, PALETTE.oak, 4, true);
+    addBox(b, 642, 12, 225, 818, 34, 375, PALETTE.oak, 4, true);
+    addBox(b, 646, 34, 229, 816, 52, 371, PALETTE.bed1, 7, false);
+    addBox(b, 644, 48, 227, 760, 55, 373, PALETTE.bed3, 7, true);
+    addBox(b, 776, 52, 240, 812, 64, 294, PALETTE.white, 7, false);
+    addBox(b, 776, 52, 306, 812, 64, 360, PALETTE.white, 7, false);
+    // Wardrobe along West wall (X: 492..552, Z: 185..340)
+    addBox(b, 492, 0, 185, 552, 215, 345, PALETTE.white, 0, true);
+    // Desk along South wall (X: 605..720, Z: 390..443)
+    addBox(b, 605, 70, 392, 718, 74, 443, PALETTE.oak, 4, true);
+    addBox(b, 608, 0, 395, 613, 70, 440, PALETTE.oakDk, 4, false);
+    addBox(b, 710, 0, 395, 715, 70, 440, PALETTE.oakDk, 4, false);
+
+    // ---- BEDROOM 2 (臥室 2 — 雙高架床＋下書桌衣櫃 或 原單床書房) ----
+    if (state.bed2Mode === 'doubleLoft') {
+      // Helper to build a Nordic oak loft bed (100x200 cm, under-clearance 162 cm, top deck 172 cm, mattress 185 cm)
+      const buildLoftFrame = (x1, x2, z1, z2, duvetCol, isRightSide) => {
+        const post = 6;
+        const deckBot = 162, deckTop = 172, matTop = 185, railTop = 216;
+        // 4 corner structural oak posts
+        addBox(b, x1, 0, z1, x1+post, railTop, z1+post, PALETTE.oakDk, 4, true);
+        addBox(b, x2-post, 0, z1, x2, railTop, z1+post, PALETTE.oakDk, 4, true);
+        addBox(b, x1, 0, z2-post, x1+post, railTop, z2, PALETTE.oakDk, 4, true);
+        addBox(b, x2-post, 0, z2-post, x2, railTop, z2, PALETTE.oakDk, 4, true);
+        // Bed deck platform (side beams + slab)
+        addBox(b, x1, deckBot, z1, x2, deckTop, z2, PALETTE.oak, 4, true);
+        // Thin mattress (13 cm) + duvet + pillow (head at South wall z2)
+        addBox(b, x1+4, deckTop, z1+4, x2-4, matTop, z2-4, PALETTE.bed1, 7, false);
+        addBox(b, x1+3, matTop-3, z1+4, x2-3, matTop+3, z2-66, duvetCol, 7, true);
+        addBox(b, x1+18, matTop, z2-42, x2-18, matTop+11, z2-8, PALETTE.white, 7, false);
+
+        // Safety guardrails (aisle side + head/foot ends)
+        const aisleX1 = isRightSide ? x1 : x2 - 4;
+        const aisleX2 = isRightSide ? x1 + 4 : x2;
+        // Aisle-side horizontal safety rails (leave ladder entry gap at North end z1..z1+40)
+        addBox(b, aisleX1, railTop-5, z1+42, aisleX2, railTop, z2, PALETTE.oak, 4, true);
+        addBox(b, aisleX1, deckTop+18, z1+42, aisleX2, deckTop+23, z2, PALETTE.oak, 4, false);
+        addBox(b, aisleX1, deckTop, z1+42, aisleX2, railTop, z1+46, PALETTE.oakDk, 4, false);
+        // North footboard rail
+        addBox(b, x1, railTop-5, z1, x2, railTop, z1+4, PALETTE.oak, 4, false);
+        addBox(b, x1, deckTop+18, z1, x2, deckTop+23, z1+4, PALETTE.oak, 4, false);
+        // South headboard safety panel (extra-high solid safety panel on right bed next to window!)
+        if (isRightSide) {
+          addBox(b, x1, deckTop, z2-4, x2, railTop+10, z2, PALETTE.oak, 4, true);
+        } else {
+          addBox(b, x1, deckTop, z2-4, x2, railTop, z2, PALETTE.oak, 4, true);
+        }
+
+        // Wall-hugging vertical ladder at North footboard end near aisle (doesn't eat 89cm center aisle!)
+        const ladX1 = isRightSide ? x1 + 4 : x2 - 40;
+        const ladX2 = ladX1 + 36;
+        addBox(b, ladX1, 0, z1-5, ladX1+3.5, railTop-4, z1, PALETTE.oakDk, 4, false);
+        addBox(b, ladX2-3.5, 0, z1-5, ladX2, railTop-4, z1, PALETTE.oakDk, 4, false);
+        for (let ry = 32; ry <= 165; ry += 32) {
+          addBox(b, ladX1+3, ry, z1-5, ladX2-3, ry+3.5, z1, PALETTE.oak, 4, false);
+        }
+      };
+
+      // LEFT LOFT BED (West wall X: 339..439, Z: 618..818 — 100x200 cm)
+      buildLoftFrame(339, 439, 618, 818, PALETTE.bed2, false);
+      // Left Underneath (Staggered): North Desk (Z: 622..736) + South Wardrobe (Z: 738..814)
+      addBox(b, 341, 70, 624, 401, 74, 736, PALETTE.oak, 4, true);       // 112x60cm Study Desk
+      addBox(b, 343, 0, 626, 399, 70, 631, PALETTE.oakDk, 4, false);
+      addBox(b, 343, 0, 730, 399, 70, 735, PALETTE.oakDk, 4, false);
+      addBox(b, 346, 74, 656, 353, 108, 708, PALETTE.dark, 5, false);    // Monitor
+      addBox(b, 341, 118, 628, 366, 122, 732, PALETTE.oak, 4, false);    // Overhead wall shelf
+      addCylY(b, 417, 0, 44, 680, 16, PALETTE.sofa, 7, 12);              // Desk chair (North-staggered)
+      // Left Wardrobe (South side against solid wall, W: 76 x D: 60 x H: 158 cm)
+      addBox(b, 341, 0, 738, 401, 158, 814, PALETTE.white, 0, true);
+      addBox(b, 401, 58, 770, 403, 106, 774, PALETTE.oakDk, 4, false);
+
+      // RIGHT LOFT BED (East wall X: 527..627, Z: 618..818 — 100x200 cm)
+      buildLoftFrame(527, 627, 618, 818, PALETTE.bed3, true);
+      // Right Underneath (Staggered): South Window-side Desk (Z: 702..814) + North Wardrobe (Z: 624..700)
+      addBox(b, 565, 70, 702, 625, 74, 814, PALETTE.oak, 4, true);       // 112x60cm Window-lit Desk
+      addBox(b, 567, 0, 704, 623, 70, 709, PALETTE.oakDk, 4, false);
+      addBox(b, 567, 0, 808, 623, 70, 813, PALETTE.oakDk, 4, false);
+      addBox(b, 613, 74, 732, 620, 108, 784, PALETTE.dark, 5, false);    // Monitor
+      addBox(b, 600, 118, 706, 625, 122, 810, PALETTE.oak, 4, false);    // Overhead wall shelf
+      addCylY(b, 549, 0, 44, 758, 16, PALETTE.sofa, 7, 12);              // Desk chair (South-staggered!)
+      // Right Wardrobe (North side, W: 76 x D: 60 x H: 158 cm)
+      addBox(b, 565, 0, 624, 625, 158, 700, PALETTE.white, 0, true);
+      addBox(b, 563, 58, 658, 565, 106, 662, PALETTE.oakDk, 4, false);
+    } else {
+      // Original Single-Plus Bed + Study Desk Layout
+      addBox(b, 505, 0, 806, 625, 96, 816, PALETTE.oak, 4, true);
+      addBox(b, 508, 12, 625, 623, 34, 806, PALETTE.oak, 4, true);
+      addBox(b, 511, 34, 628, 620, 50, 803, PALETTE.bed1, 7, false);
+      addBox(b, 510, 46, 626, 621, 53, 745, PALETTE.bed2, 7, true);
+      addBox(b, 530, 50, 766, 600, 62, 800, PALETTE.white, 7, false);
+      addBox(b, 340, 70, 665, 398, 74, 795, PALETTE.oak, 4, true);
+      addBox(b, 342, 0, 668, 396, 70, 673, PALETTE.oakDk, 4, false);
+      addBox(b, 342, 0, 788, 396, 70, 793, PALETTE.oakDk, 4, false);
+      addCylY(b, 424, 0, 44, 730, 17, PALETTE.sofa, 7, 12);
+      addBox(b, 508, 0, 559, 624, 215, 616, PALETTE.white, 0, true);
+    }
+
+    // ---- MASTER BATHROOM (主衛浴) ----
+    // Built-in Bathtub along North (X: 860..1010, Z: 181..260) + 60cm glass splash screen
+    addBox(b, 860, 0, 181, 1010, 54, 260, PALETTE.white, 5, true);
+    addBox(b, 872, 48, 192, 998, 55, 249, [0.85, 0.90, 0.93, 1], 5, false); // Tub interior
+    addBox(b, 945, 54, 256, 1010, 170, 259, PALETTE.glass, 5, false);       // 60cm tub splash panel
+    // Smart Toilet (East wall Z ~ 312)
+    addBox(b, 985, 0, 294, 1010, 76, 330, PALETTE.white, 5, true);
+    addBox(b, 944, 0, 296, 988, 41, 328, PALETTE.white, 5, true);
+    // Sink Vanity + Mirror Cabinet (East wall Z: 356..438)
+    addBox(b, 956, 18, 356, 1010, 82, 438, PALETTE.oak, 4, true);
+    addBox(b, 954, 82, 356, 1010, 86, 438, PALETTE.white, 5, false);
+    addBox(b, 996, 108, 360, 1010, 178, 434, [0.84, 0.89, 0.92, 1], 5, true);
+
+    // ---- GUEST BATHROOM (客衛浴) ----
+    // Shower Enclosure (NE corner X: 381..478, Z: 181..274) + PS sliding door
+    addBox(b, 381, 0, 272, 478, 12, 277, PALETTE.white, 5, false); // Shower curb
+    addBox(b, 381, 12, 274, 478, 188, 276, PALETTE.glass, 5, false);
+    addBox(b, 381, 186, 273, 478, 190, 277, PALETTE.metal, 0, false);
+    // Toilet (West wall Z ~ 322)
+    addBox(b, 340, 0, 304, 362, 76, 340, PALETTE.white, 5, true);
+    addBox(b, 360, 0, 306, 402, 40, 338, PALETTE.white, 5, true);
+    // Sink Vanity (West wall Z: 368..438)
+    addBox(b, 340, 18, 368, 390, 82, 438, PALETTE.oak, 4, true);
+    addBox(b, 340, 82, 368, 392, 86, 438, PALETTE.white, 5, false);
+
+    // ---- WORK BALCONY (後工作陽台) ----
+    // Laundry Sink (X: 445..508, Z: 5..58)
+    addBox(b, 445, 0, 5, 508, 82, 58, PALETTE.white, 5, true);
+    // Front-loading Washing Machine (X: 522..588, Z: 8..72)
+    addBox(b, 522, 0, 8, 588, 86, 72, [0.92, 0.93, 0.94, 1], 5, true);
+    addCylY(b, 555, 42, 45, 72, 18, PALETTE.dark, 5, 12);
+    // Wall-mounted Gas Water Heater GH (South balcony wall X: 618..658, Z: 142..162)
+    addBox(b, 618, 110, 144, 658, 172, 162, [0.93, 0.94, 0.95, 1], 5, true);
+
+    // ---- 2F EXCLUSIVE TERRACE (露台戶外休憩區) ----
+    // Outdoor Bistro Table & 2 Chairs + Planter Box
+    addCylY(b, 1085, 0, 72, 85, 36, PALETTE.oak, 4, 14);
+    addCylY(b, 1085, 0, 70, 85, 4, PALETTE.dark, 0, 8);
+    addBox(b, 1020, 0, 68, 1055, 45, 103, PALETTE.oakDk, 4, true);
+    addBox(b, 1115, 0, 68, 1150, 45, 103, PALETTE.oakDk, 4, true);
+    // Planters along North/East terrace wall
+    addBox(b, 985, 0, -36, 1180, 38, -8, PALETTE.terra, 0, true);
+    for (const px of [1015, 1065, 1115, 1155]) {
+      addCylY(b, px, 38, 88, -22, 18, PALETTE.plant, 0, 9);
+    }
+
+    return uploadBatch(b);
+  }
+
+  // Build Structural Beams Layer (Based on dashed beam projections in 建築平面圖)
+  function buildBeamsBatch() {
+    const b = createBuilder();
+    const beamCol = [0.95, 0.48, 0.16, 0.42];
+    const edgeCol = [0.85, 0.35, 0.08, 0.85];
+    const top = 290;
+
+    // Major Perimeter & Interior Structural Beams (depth 50~70 cm below 290 cm slab)
+    addBox(b, -14, top-60, -25, 964, top, 30, beamCol, 6, true, edgeCol);     // North main beam
+    addBox(b, -14, top-60, 795, 964, top, 845, beamCol, 6, true, edgeCol);    // South main beam
+    addBox(b, -14, top-55, 30, 45, top, 800, beamCol, 6, true, edgeCol);      // West main beam
+    addBox(b, 905, top-55, 30, 964, top, 800, beamCol, 6, true, edgeCol);     // East main beam
+    // Interior cross beams (Kitchen/Bath/Bedroom 1 & Corridor)
+    addBox(b, 45, top-50, 158, 905, top, 198, beamCol, 6, true, edgeCol);     // Beam along work balcony / Bed 1 north
+    addBox(b, 45, top-50, 442, 905, top, 478, beamCol, 6, true, edgeCol);     // Beam along corridor / Bed 1 south
+    addBox(b, 322, top-48, 198, 355, top, 795, beamCol, 6, true, edgeCol);    // Beam separating living & Bed 2/GBath
+    addBox(b, 618, top-48, 478, 650, top, 795, beamCol, 6, true, edgeCol);    // Beam separating Bed 2 & Master
+
+    return uploadBatch(b);
+  }
+
+  // Build AC Units (Outdoor + 4 Indoor Units, clean view without piping clutter)
+  function buildACBatch() {
+    const b = createBuilder();
+    const acWhite = [0.96, 0.97, 0.99, 1];
+
+    // 2 Stacked Outdoor Units in AC Platform (X: 376..472, Z: 842..888)
+    addBox(b, 380, 12, 844, 470, 88, 886, [0.85, 0.87, 0.90, 1], 0, true);   // Bottom: CU-2J83BHA2 (8.3kW)
+    addBox(b, 384, 102, 846, 466, 168, 884, [0.88, 0.90, 0.93, 1], 0, true); // Top: CU-2J45FHA2 (4.5kW)
+    addBox(b, 378, 92, 842, 472, 98, 888, PALETTE.metal, 0, false);
+
+    // 4 Wall-Mounted Indoor Units
+    // 1. Living Room (CS-RX63JA2): mounted DIRECTLY ABOVE the Front Balcony Sliding Glass Door (X: 122..222, H: 230..260, Z: 795..819)
+    addBox(b, 122, 230, 795, 222, 260, 819, acWhite, 5, true);
+    addBox(b, 128, 232, 794, 216, 237, 796, PALETTE.dark, 0, false); // Front air outlet louver facing North (-Z)
+    addBox(b, 134, 212, 725, 210, 232, 793, [0.25, 0.78, 0.98, 0.14], 6, false);
+
+    // 2. Bedroom 2 (CS-RX22JA2): mounted DIRECTLY ABOVE Bedroom 2 Door (X: 404..486, Z: 558..580, H: 222..250)
+    addBox(b, 404, 222, 558, 486, 250, 580, acWhite, 5, true);
+    addBox(b, 410, 224, 579, 480, 229, 581, PALETTE.dark, 0, false); // Front air outlet louver facing South (+Z)
+    addBox(b, 416, 206, 582, 474, 224, 650, [0.25, 0.78, 0.98, 0.14], 6, false);
+
+    // 3. Bedroom 1 (CS-RX22JA2): on Bed1 South wall (X: 590..670, Z: 422..444)
+    addBox(b, 590, 222, 422, 670, 250, 444, acWhite, 5, true);
+    addBox(b, 596, 224, 421, 664, 229, 423, PALETTE.dark, 0, false);
+
+    // 4. Master Bedroom (CS-RX28JA2): on Master North wall near Master Bath (X: 745..832, Z: 458..480)
+    addBox(b, 745, 222, 458, 832, 250, 480, acWhite, 5, true);
+    addBox(b, 751, 224, 479, 826, 229, 481, PALETTE.dark, 0, false);
+
+    return uploadBatch(b);
+  }
+
+  // Build MEP, Security Sensors & Safety Clearance Layer (Based on 插座圖 & 燈具圖)
+  function buildMEPBatch() {
+    const b = createBuilder();
+    const secCol  = [0.12, 0.78, 0.45, 0.95]; // Green: 2F Security Magnetic Sensors (防盜磁簧 P)
+    const pwrCol  = [0.95, 0.28, 0.25, 0.95]; // Red: Backup Power / Panel / Emergency
+    const camCol  = [0.62, 0.35, 0.96, 0.95]; // Purple: Camera / Intercom / Warm Fan
+    const safeZone = [0.95, 0.25, 0.20, 0.22]; // Red translucent: Escape Descender Clearance
+
+    // Main Electrical Panel + Weak Current Box (Entry NW wall)
+    addBox(b, 8, 115, 18, 48, 175, 42, pwrCol, 6, true);
+    // One Touch Master Switch (Entry Left wall H:130)
+    addBox(b, 2, 124, 172, 8, 138, 184, [0.98, 0.78, 0.12, 1], 6, false);
+    // Indoor Intercom (Dining / GBath corner H:140)
+    addBox(b, 312, 132, 448, 326, 152, 456, camCol, 6, false);
+    // Living Room Ceiling Camera Pre-wired Conduit
+    addCylY(b, 75, 240, 265, 805, 8, camCol, 6, 10);
+    // Master Bath 220V Multi-function Warm Fan (HF)
+    addBox(b, 900, 248, 285, 955, 258, 335, [0.98, 0.55, 0.20, 0.95], 6, true);
+    // Master Bedroom Emergency SOS Button (South wall H:120)
+    addBox(b, 725, 114, 812, 740, 128, 819, pwrCol, 6, false);
+    // Backup Power Outlets (Fridge & Water Heater)
+    addBox(b, 166, 26, 195, 174, 40, 208, pwrCol, 6, false);  // Fridge UPS
+    addBox(b, 600, 114, 156, 612, 128, 164, pwrCol, 6, false); // Water Heater UPS
+    // 2x 220V AC Power Boxes on Exterior Platform
+    addBox(b, 412, 94, 834, 428, 110, 842, pwrCol, 6, false);
+    addBox(b, 442, 94, 834, 458, 110, 842, pwrCol, 6, false);
+
+    // 2F Perimeter Anti-Theft Magnetic Sensors (防盜磁簧 P) on EVERY external opening!
+    const sensors = [
+      [3, 185, 102],    // Main entry door
+      [415, 185, 120],  // Kitchen 3-in-1 balcony door
+      [705, 185, 172],  // Bedroom 1 window
+      [1018, 185, 308], // Master bath window
+      [172, 185, 826],  // Living room sliding door
+      [560, 185, 826],  // Bedroom 2 window
+      [720, 185, 826]   // Master bedroom window
+    ];
+    for (const [sx, sy, sz] of sensors) {
+      addCylY(b, sx, sy-6, sy+6, sz, 7, secCol, 6, 10);
+    }
+
+    // Fire Escape Descender (緩降機) Safety Clearance Zone on Front Balcony
+    addBox(b, 220, 0.5, 925, 345, 22, 1012, safeZone, 6, true, [0.95, 0.25, 0.20, 0.75]);
+
+    return uploadBatch(b);
+  }
+
+  // Compile initial GPU buffers
+  let batches = {
+    floor: buildFloorBatch(state.floor),
+    structure: buildStructureBatch(state.wallMode),
+    furniture: buildFurnitureBatch(),
+    beams: buildBeamsBatch(),
+    ac: buildACBatch(),
+    mep: buildMEPBatch()
+  };
+
+  // =========================================================================
+  // 5. CAMERA SYSTEM (Smooth Damped Orbit / Pan / Zoom / Preset Transitions)
+  // =========================================================================
+  const PRESETS = {
+    bed2loft: ROOMS[4].cam,
+    iso:      { az: -0.58, el: 0.64, dist: 15.2, target: [0.3, 0.4, 0.1] },
+    top:      { az: 0.0,   el: 1.52, dist: 16.0, target: [0.4, 0.0, 0.0] },
+    living:   ROOMS[0].cam,
+    master:   ROOMS[2].cam,
+    terrace:  ROOMS[9].cam,
+    balcony:  ROOMS[7].cam
+  };
+
+  let cam = { ...PRESETS.bed2loft, target: [...PRESETS.bed2loft.target] };
+  let camGoal = { ...PRESETS.bed2loft, target: [...PRESETS.bed2loft.target] };
+
+  function flyTo(preset) {
+    camGoal.az = preset.az;
+    camGoal.el = preset.el;
+    camGoal.dist = preset.dist;
+    camGoal.target = [...preset.target];
+  }
+
+  // Pointer Controls
+  let dragging = false;
+  let dragMode = 'orbit';
+  let lastX = 0, lastY = 0;
+  let pointers = new Map();
+  let lastPinchDist = 0;
+
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+  canvas.addEventListener('pointerdown', e => {
+    canvas.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    state.autoRotate = false;
+    updateAutoRotateBtn();
+    if (pointers.size === 1) {
+      dragging = true;
+      dragMode = (e.button === 2 || e.shiftKey) ? 'pan' : 'orbit';
+      lastX = e.clientX;
+      lastY = e.clientY;
+    } else if (pointers.size === 2) {
+      const pts = [...pointers.values()];
+      lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    }
+  });
+
+  canvas.addEventListener('pointermove', e => {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (pointers.size === 2) {
+      const pts = [...pointers.values()];
+      const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      if (lastPinchDist > 0) {
+        camGoal.dist = Math.max(3.5, Math.min(28, camGoal.dist * (lastPinchDist / d)));
+      }
+      lastPinchDist = d;
+      return;
+    }
+
+    if (!dragging) return;
+    const dx = e.clientX - lastX;
+    const dy = e.clientY - lastY;
+    lastX = e.clientX;
+    lastY = e.clientY;
+
+    if (dragMode === 'orbit') {
+      camGoal.az -= dx * 0.0075;
+      camGoal.el = Math.max(0.14, Math.min(1.53, camGoal.el + dy * 0.0065));
+    } else {
+      const panSpeed = camGoal.dist * 0.0014;
+      const rightX = Math.cos(cam.az);
+      const rightZ = -Math.sin(cam.az);
+      const fwdX = -Math.sin(cam.az);
+      const fwdZ = -Math.cos(cam.az);
+      camGoal.target[0] -= (rightX * dx - fwdX * dy) * panSpeed;
+      camGoal.target[2] -= (rightZ * dx - fwdZ * dy) * panSpeed;
+    }
+  });
+
+  canvas.addEventListener('pointerup', e => {
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) lastPinchDist = 0;
+    if (pointers.size === 0) dragging = false;
+  });
+
+  canvas.addEventListener('pointercancel', e => {
+    pointers.delete(e.pointerId);
+    dragging = false;
+  });
+
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    const factor = e.deltaY > 0 ? 1.09 : 0.92;
+    camGoal.dist = Math.max(3.5, Math.min(28, camGoal.dist * factor));
+  }, { passive: false });
+
+  // =========================================================================
+  // 6. UI SETUP & ROOM LABELS
+  // =========================================================================
+  const labelsLayer = document.getElementById('labels-layer');
+  const roomListEl = document.getElementById('room-list');
+  const pinEls = {};
+
+  ROOMS.forEach(room => {
+    // 3D floating pin
+    const btn = document.createElement('button');
+    btn.className = 'room-pin px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--card)]/92 text-[var(--foreground)] border border-[var(--border)] shadow-md backdrop-blur flex items-center gap-1';
+    btn.innerHTML = `<span>${room.short}</span><span class="text-[11px] text-[var(--muted-foreground)] font-mono">${room.area}</span>`;
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      selectRoom(room.id);
+    });
+    labelsLayer.appendChild(btn);
+    pinEls[room.id] = btn;
+
+    // Sidebar quick room list item
+    const li = document.createElement('button');
+    li.dataset.room = room.id;
+    li.className = 'room-item text-left px-2 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] transition flex items-center justify-between gap-1';
+    li.innerHTML = `<span class="truncate font-medium">${room.short}</span><span class="font-mono text-[11px] text-[var(--muted-foreground)] shrink-0">${room.area}</span>`;
+    li.addEventListener('click', () => selectRoom(room.id));
+    roomListEl.appendChild(li);
+  });
+
+  function selectRoom(id) {
+    const room = ROOMS.find(r => r.id === id);
+    if (!room) return;
+    state.activeRoom = id;
+    flyTo(room.cam);
+
+    document.getElementById('info-title').textContent = room.name;
+    document.getElementById('info-dims').textContent = room.dims;
+    document.getElementById('room-area-badge').textContent = `約 ${room.area}`;
+    document.getElementById('info-desc').textContent = room.desc;
+    document.getElementById('info-bullets').innerHTML = room.bullets.map(t => `<li>• ${t}</li>`).join('');
+
+    Object.entries(pinEls).forEach(([rid, el]) => {
+      const active = rid === id;
+      el.classList.toggle('active', active);
+      el.classList.toggle('bg-[var(--primary)]', active);
+      el.classList.toggle('text-[var(--primary-foreground)]', active);
+      el.classList.toggle('bg-[var(--card)]/92', !active);
+      el.classList.toggle('text-[var(--foreground)]', !active);
+    });
+    document.querySelectorAll('.room-item').forEach(el => {
+      const active = el.dataset.room === id;
+      el.classList.toggle('border-[var(--primary)]', active);
+      el.classList.toggle('bg-[var(--secondary)]', active);
+    });
+  }
+
+  // Camera preset buttons
+  document.querySelectorAll('.cam-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.cam;
+      flyTo(PRESETS[key]);
+      document.querySelectorAll('.cam-btn').forEach(b => {
+        const active = b === btn;
+        b.classList.toggle('bg-[var(--primary)]', active);
+        b.classList.toggle('text-[var(--primary-foreground)]', active);
+        b.classList.toggle('bg-[var(--card)]', !active);
+        b.classList.toggle('text-[var(--foreground)]', !active);
+      });
+    });
+  });
+
+  // Layer toggle buttons
+  function syncLayerUI() {
+    document.querySelectorAll('.layer-btn').forEach(btn => {
+      const on = state.layers[btn.dataset.layer];
+      btn.classList.toggle('border-[var(--primary)]', on);
+      btn.classList.toggle('bg-[var(--secondary)]', on);
+      btn.classList.toggle('text-[var(--foreground)]', on);
+      btn.classList.toggle('border-[var(--border)]', !on);
+      btn.classList.toggle('bg-[var(--background)]', !on);
+      btn.classList.toggle('text-[var(--muted-foreground)]', !on);
+      btn.classList.toggle('opacity-65', !on);
+    });
+
+    // Update legend overlay
+    const legend = document.getElementById('layer-legend');
+    const items = [];
+    if (state.layers.beams) {
+      items.push('<div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-orange-500/70 inline-block"></span><span><strong>結構大樑</strong>：樑深約 48–60 cm，裝潢天花板須留意包樑高度</span></div>');
+    }
+    if (state.layers.ac) {
+      items.push('<div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-400 inline-block"></span><span><strong>冷氣室內機</strong>：客廳落地窗上方、臥室 2 門上方、臥室 1 與主臥室（共 4 台＋外側 2 台室外機）</span></div>');
+    }
+    if (state.layers.mep) {
+      items.push('<div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span><span><strong>綠點</strong>：2F 全戶門窗防盜磁簧｜<strong class="text-rose-500">紅框</strong>：配電盤／不斷電／緩降機淨空區</span></div>');
+    }
+    if (items.length) {
+      legend.innerHTML = items.join('');
+      legend.classList.remove('hidden');
+    } else {
+      legend.classList.add('hidden');
+    }
+    labelsLayer.style.display = state.layers.labels ? 'block' : 'none';
+  }
+
+  document.querySelectorAll('.layer-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const k = btn.dataset.layer;
+      state.layers[k] = !state.layers[k];
+      // If beams or AC turned on while walls are low, gently hint by keeping view clear
+      syncLayerUI();
+    });
+  });
+
+  // Floor material buttons
+  function syncFloorUI() {
+    document.querySelectorAll('.floor-btn').forEach(btn => {
+      const on = btn.dataset.floor === state.floor;
+      btn.classList.toggle('border-[var(--primary)]', on);
+      btn.classList.toggle('bg-[var(--secondary)]', on);
+      btn.classList.toggle('border-[var(--border)]', !on);
+      btn.classList.toggle('bg-[var(--background)]', !on);
+    });
+  }
+  document.querySelectorAll('.floor-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.floor = btn.dataset.floor;
+      batches.floor = buildFloorBatch(state.floor);
+      syncFloorUI();
+    });
+  });
+
+  // Wall height buttons
+  function syncWallUI() {
+    const labels = { low: '45 cm（低矮）', cut: '145 cm（剖面）', full: '285 cm（全高）' };
+    document.getElementById('wall-height-readout').textContent = labels[state.wallMode];
+    document.querySelectorAll('.wall-btn').forEach(btn => {
+      const on = btn.dataset.wall === state.wallMode;
+      btn.classList.toggle('border-[var(--primary)]', on);
+      btn.classList.toggle('bg-[var(--primary)]', on);
+      btn.classList.toggle('text-[var(--primary-foreground)]', on);
+      btn.classList.toggle('border-[var(--border)]', !on);
+      btn.classList.toggle('bg-[var(--background)]', !on);
+      btn.classList.toggle('text-[var(--foreground)]', !on);
+    });
+  }
+  document.querySelectorAll('.wall-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.wallMode = btn.dataset.wall;
+      batches.structure = buildStructureBatch(state.wallMode);
+      syncWallUI();
+    });
+  });
+
+  // Panel collapse (auto-collapsed on narrow mobile viewports)
+  const sidePanel = document.getElementById('side-panel');
+  let panelOpen = window.innerWidth >= 768;
+  function syncPanel() {
+    sidePanel.classList.toggle('hidden', !panelOpen);
+    resize();
+  }
+  document.getElementById('toggle-panel-btn').addEventListener('click', () => {
+    panelOpen = !panelOpen;
+    syncPanel();
+  });
+
+  // Zoom & Auto-rotate buttons
+  document.getElementById('btn-zoom-in').addEventListener('click', () => {
+    camGoal.dist = Math.max(3.5, camGoal.dist * 0.82);
+  });
+  document.getElementById('btn-zoom-out').addEventListener('click', () => {
+    camGoal.dist = Math.min(28, camGoal.dist * 1.22);
+  });
+  function updateAutoRotateBtn() {
+    const btn = document.getElementById('btn-autorotate');
+    btn.classList.toggle('bg-[var(--primary)]', state.autoRotate);
+    btn.classList.toggle('text-[var(--primary-foreground)]', state.autoRotate);
+  }
+  document.getElementById('btn-autorotate').addEventListener('click', () => {
+    state.autoRotate = !state.autoRotate;
+    updateAutoRotateBtn();
+  });
+
+  // Bedroom 2 layout mode buttons
+  function syncBed2UI() {
+    document.querySelectorAll('.bed2-btn').forEach(btn => {
+      const on = btn.dataset.bed2 === state.bed2Mode;
+      btn.classList.toggle('border-[var(--primary)]', on);
+      btn.classList.toggle('bg-[var(--primary)]', on);
+      btn.classList.toggle('text-[var(--primary-foreground)]', on);
+      btn.classList.toggle('border-[var(--border)]', !on);
+      btn.classList.toggle('bg-[var(--background)]', !on);
+      btn.classList.toggle('text-[var(--foreground)]', !on);
+    });
+  }
+  document.querySelectorAll('.bed2-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.bed2Mode = btn.dataset.bed2;
+      batches.structure = buildStructureBatch(state.wallMode);
+      batches.furniture = buildFurnitureBatch();
+      syncBed2UI();
+      selectRoom('bed2');
+    });
+  });
+
+  syncLayerUI();
+  syncFloorUI();
+  syncWallUI();
+  syncBed2UI();
+  selectRoom('bed2');
+
+  // =========================================================================
+  // 7. RENDER LOOP & LIVE THEME SYNC
+  // =========================================================================
+  const loc = {
+    aPos: gl.getAttribLocation(meshProg, 'aPos'),
+    aNorm: gl.getAttribLocation(meshProg, 'aNorm'),
+    aCol: gl.getAttribLocation(meshProg, 'aCol'),
+    aMat: gl.getAttribLocation(meshProg, 'aMat'),
+    uMVP: gl.getUniformLocation(meshProg, 'uMVP'),
+    uModel: gl.getUniformLocation(meshProg, 'uModel'),
+    uCamPos: gl.getUniformLocation(meshProg, 'uCamPos'),
+    uLightTheme: gl.getUniformLocation(meshProg, 'uLightTheme'),
+    laPos: gl.getAttribLocation(lineProg, 'aPos'),
+    laCol: gl.getAttribLocation(lineProg, 'aCol'),
+    luMVP: gl.getUniformLocation(lineProg, 'uMVP')
+  };
+
+  let isLightTheme = !document.documentElement.classList.contains('dark');
+  function detectTheme() {
+    isLightTheme = !document.documentElement.classList.contains('dark');
+    const tb = document.getElementById('btn-theme');
+    if (tb) tb.textContent = isLightTheme ? '🌙' : '☀️';
+  }
+  detectTheme();
+  document.getElementById('btn-theme')?.addEventListener('click', () => {
+    document.documentElement.classList.toggle('dark');
+    detectTheme();
+  });
+  window.addEventListener('themechange', detectTheme);
+
+  const viewportEl = document.getElementById('viewport');
+  let viewW = 1, viewH = 1;
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    viewW = viewportEl.clientWidth || 1;
+    viewH = viewportEl.clientHeight || 1;
+    canvas.width = Math.floor(viewW * dpr);
+    canvas.height = Math.floor(viewH * dpr);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+  }
+  window.addEventListener('resize', resize);
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(resize).observe(viewportEl);
+  }
+  syncPanel();
+
+  function drawMeshBuf(mb) {
+    if (!mb) return;
+    gl.bindBuffer(gl.ARRAY_BUFFER, mb.buf);
+    const stride = 11 * 4;
+    gl.enableVertexAttribArray(loc.aPos);
+    gl.vertexAttribPointer(loc.aPos, 3, gl.FLOAT, false, stride, 0);
+    gl.enableVertexAttribArray(loc.aNorm);
+    gl.vertexAttribPointer(loc.aNorm, 3, gl.FLOAT, false, stride, 12);
+    gl.enableVertexAttribArray(loc.aCol);
+    gl.vertexAttribPointer(loc.aCol, 4, gl.FLOAT, false, stride, 24);
+    gl.enableVertexAttribArray(loc.aMat);
+    gl.vertexAttribPointer(loc.aMat, 1, gl.FLOAT, false, stride, 40);
+    gl.drawArrays(gl.TRIANGLES, 0, mb.count);
+    gl.disableVertexAttribArray(loc.aPos);
+    gl.disableVertexAttribArray(loc.aNorm);
+    gl.disableVertexAttribArray(loc.aCol);
+    gl.disableVertexAttribArray(loc.aMat);
+  }
+
+  function drawLineBuf(lb) {
+    if (!lb) return;
+    gl.bindBuffer(gl.ARRAY_BUFFER, lb.buf);
+    const stride = 7 * 4;
+    gl.enableVertexAttribArray(loc.laPos);
+    gl.vertexAttribPointer(loc.laPos, 3, gl.FLOAT, false, stride, 0);
+    gl.enableVertexAttribArray(loc.laCol);
+    gl.vertexAttribPointer(loc.laCol, 4, gl.FLOAT, false, stride, 12);
+    gl.drawArrays(gl.LINES, 0, lb.count);
+    gl.disableVertexAttribArray(loc.laPos);
+    gl.disableVertexAttribArray(loc.laCol);
+  }
+
+  const identity = M4.identity();
+
+  function render() {
+    requestAnimationFrame(render);
+
+    if (state.autoRotate) {
+      camGoal.az += 0.003;
+    }
+
+    // Smooth camera interpolation
+    const ease = 0.14;
+    cam.az += (camGoal.az - cam.az) * ease;
+    cam.el += (camGoal.el - cam.el) * ease;
+    cam.dist += (camGoal.dist - cam.dist) * ease;
+    cam.target[0] += (camGoal.target[0] - cam.target[0]) * ease;
+    cam.target[1] += (camGoal.target[1] - cam.target[1]) * ease;
+    cam.target[2] += (camGoal.target[2] - cam.target[2]) * ease;
+
+    const eye = [
+      cam.target[0] + Math.sin(cam.az) * Math.cos(cam.el) * cam.dist,
+      cam.target[1] + Math.sin(cam.el) * cam.dist,
+      cam.target[2] + Math.cos(cam.az) * Math.cos(cam.el) * cam.dist
+    ];
+
+    const proj = M4.perspective(42 * Math.PI / 180, viewW / Math.max(viewH, 1), 0.25, 80.0);
+    const view = M4.lookAt(eye, cam.target, [0, 1, 0]);
+    const mvp = M4.mul(proj, view);
+
+    // Clear with theme-harmonized studio backdrop
+    if (isLightTheme) {
+      gl.clearColor(0.953, 0.945, 0.929, 1.0); // Warm Nordic paper light
+    } else {
+      gl.clearColor(0.105, 0.114, 0.130, 1.0); // Deep architectural slate dark
+    }
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST);
+    gl.disable(gl.CULL_FACE);
+
+    const activeBatches = [batches.floor, batches.structure];
+    if (state.layers.furniture) activeBatches.push(batches.furniture);
+    if (state.layers.ac) activeBatches.push(batches.ac);
+    if (state.layers.mep) activeBatches.push(batches.mep);
+    if (state.layers.beams) activeBatches.push(batches.beams);
+
+    // Pass 1: Opaque Geometry
+    gl.useProgram(meshProg);
+    gl.uniformMatrix4fv(loc.uMVP, false, mvp);
+    gl.uniformMatrix4fv(loc.uModel, false, identity);
+    gl.uniform3f(loc.uCamPos, eye[0], eye[1], eye[2]);
+    gl.uniform1f(loc.uLightTheme, isLightTheme ? 1.0 : 0.0);
+    gl.disable(gl.BLEND);
+    gl.depthMask(true);
+    gl.enable(gl.POLYGON_OFFSET_FILL);
+    gl.polygonOffset(1.0, 1.0);
+
+    for (const batch of activeBatches) drawMeshBuf(batch.opaque);
+    gl.disable(gl.POLYGON_OFFSET_FILL);
+
+    // Pass 2: Architectural Edge Lines
+    if (state.layers.edges) {
+      gl.useProgram(lineProg);
+      gl.uniformMatrix4fv(loc.luMVP, false, mvp);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      for (const batch of activeBatches) drawLineBuf(batch.lines);
+    }
+
+    // Pass 3: Translucent Glass, Beams & Safety Zones
+    gl.useProgram(meshProg);
+    gl.uniformMatrix4fv(loc.uMVP, false, mvp);
+    gl.uniformMatrix4fv(loc.uModel, false, identity);
+    gl.uniform3f(loc.uCamPos, eye[0], eye[1], eye[2]);
+    gl.uniform1f(loc.uLightTheme, isLightTheme ? 1.0 : 0.0);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.depthMask(false);
+
+    for (const batch of activeBatches) drawMeshBuf(batch.transparent);
+    gl.depthMask(true);
+
+    // Update 3D Projected Room Labels
+    if (state.layers.labels) {
+      const yLift = state.wallMode === 'full' ? 240 : (state.wallMode === 'cut' ? 120 : 50);
+      for (const room of ROOMS) {
+        const el = pinEls[room.id];
+        const wp = toW(room.center[0], yLift, room.center[2]);
+        const scr = M4.project(wp, mvp, viewW, viewH);
+        if (!scr || scr.x < 24 || scr.x > viewW - 24 || scr.y < 16 || scr.y > viewH - 16) {
+          el.style.opacity = '0';
+          el.style.pointerEvents = 'none';
+        } else {
+          el.style.left = scr.x + 'px';
+          el.style.top = scr.y + 'px';
+          el.style.opacity = '1';
+          el.style.pointerEvents = 'auto';
+        }
+      }
+    }
+  }
+
+  requestAnimationFrame(render);
+})();
+</script>
+</body>
+</html>
