@@ -1294,24 +1294,28 @@
     addBox(b, 74, 0.2, 588, 232, 1.8, 795, [0.76, 0.86, 0.85, 1], 7, false); // Mint-pattern foam mat
     addBox(b, 86, 1.8, 635, 218, 3.2, 782, [0.58, 0.60, 0.62, 1], 7, false); // Grey quilted blanket on mat
 
-    // 3. Pale Mint-Blue 3-Seater Sofa along Bedroom 2 West wall (X: 238..326, Z: 586..796)
-    addBox(b, 240, 10, 586, 324, 42, 796, mintSofa, 7, true);   // Seat base
-    addBox(b, 304, 42, 586, 326, 86, 796, mintSofa, 7, true);   // High plush backrest
-    addBox(b, 240, 42, 586, 324, 62, 604, mintSofa, 7, false);  // North armrest
-    addBox(b, 240, 42, 778, 324, 62, 796, mintSofa, 7, false);  // South armrest
+    // 3. Pale Sky-Blue 3-Seater Sofa along Bedroom 2 West wall (X: 238..326, Z: 586..776) flanked by matching oak side cabinets!
+    addBox(b, 240, 10, 586, 324, 42, 776, mintSofa, 7, true);   // Seat base
+    addBox(b, 304, 42, 586, 326, 86, 776, mintSofa, 7, true);   // High plush backrest
+    addBox(b, 240, 42, 586, 324, 62, 602, mintSofa, 7, false);  // North armrest
+    addBox(b, 240, 42, 760, 324, 62, 776, mintSofa, 7, false);  // South armrest
     // Plush back cushions (3 sections)
-    for (const cz of [634, 691, 748]) {
-      addBox(b, 286, 42, cz-25, 306, 78, cz+25, mintDark, 7, true);
+    for (const cz of [627, 681, 735]) {
+      addBox(b, 286, 42, cz-24, 306, 78, cz+24, mintDark, 7, true);
     }
     // Movable Matching Ottoman / Footstool positioned at North-front of sofa (X: 162..236, Z: 580..646)
     addBox(b, 164, 10, 580, 234, 42, 646, mintSofa, 7, true);
-    for (const [lx, lz] of [[168,584],[228,584],[168,640],[228,640],[244,590],[318,590],[244,790],[318,790]]) {
+    for (const [lx, lz] of [[168,584],[228,584],[168,640],[228,640],[244,590],[318,590],[244,770],[318,770]]) {
       addBox(b, lx, 0, lz, lx+3.5, 10, lz+3.5, PALETTE.dark, 0, false);
     }
 
-    // 4. Low Oak Storage Side Table at North end of sofa (next to corridor X: 244..324, Z: 546..584)
+    // 4. Matching Low Oak Storage Side Cabinets on BOTH North & South ends of the sofa!
+    // North end (next to corridor: X: 244..324, Z: 546..584)
     addBox(b, 244, 0, 546, 324, 52, 584, PALETTE.oak, 4, true);
     addBox(b, 242, 52, 545, 325, 56, 585, [0.86, 0.76, 0.62, 1], 4, false);
+    // South end (between sofa and South window wall: X: 244..324, Z: 778..816)
+    addBox(b, 244, 0, 778, 324, 52, 816, PALETTE.oak, 4, true);
+    addBox(b, 242, 52, 777, 325, 56, 817, [0.86, 0.76, 0.62, 1], 4, false);
 
     // 5. White-Framed Family Photo Collage on Sofa Back Wall (X: 325..328, Z: 575..735, Y: 105..195)
     const photoFrames = [
