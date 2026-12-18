@@ -183,7 +183,7 @@
             </button>
             <button data-bed2="lLoft" class="bed2-btn px-2 py-1.5 rounded-lg border text-xs font-medium transition text-center">
               <div>高低交錯 L 型</div>
-              <div class="text-[11px] opacity-80">梯櫃＋3.5尺＋滿收納</div>
+              <div class="text-[11px] opacity-80">沿用3.5尺＋高架</div>
             </button>
             <button data-bed2="bunk" class="bed2-btn px-2 py-1.5 rounded-lg border text-xs font-medium transition text-center">
               <div>上下舖＋雙書桌</div>
@@ -840,7 +840,7 @@
   let state = {
     floor: 'berlin',        // berlin | munich | tile
     wallMode: 'cut',        // low (45) | cut (145) | full (285)
-    bed2Mode: 'lLoft',      // doubleEast | doubleSouth | lLoft | bunk | doubleLoft | twin | trundle | single
+    bed2Mode: 'lLoft', // doubleEast | doubleSouth | lLoft | bunk | doubleLoft | twin | trundle | single
     bed2Door: 'orig',       // orig (original left-hinge inward) | right (right-hinge inward) | slide (corridor sliding)
     layers: {
       furniture: true,
@@ -912,14 +912,14 @@
       ]
     },
     lLoft: {
-      title: '臥室 2（高低交錯 L 型：梯櫃上鋪＋3.5 尺加大床＋滿收納）',
-      desc: '依參考圖風格打造原木＋純白雙色上鋪（白橫樑＋弧形原木護欄），四階儲物梯櫃移至靠門邊（北側），保留原有 3.5 尺單人加大床（附床底抽屜），並取消書桌全面改為收納櫃！',
+      title: '臥室 2（高低交錯 L 型：沿用 3.5 尺＋白橡高架床）',
+      desc: '保留 3.5 尺單人加大床（112×198 cm）靠南牆橫放；東側高架床改為白橡雙色造型，靠門側配四階儲物階梯櫃，西牆書桌改為 137 cm 頂天大衣櫃，高架床下方補上兩組收納櫃！',
       collidesOrig: false,
-      collisionNote: '✅ 原內開門完全不卡！梯櫃設於門右側（X: 490–527），距門軸圓弧有 9 cm 餘裕；下床距門片有 65 cm 緩衝。',
+      collisionNote: '✅ 原內開門完全不卡！下床距門片留 65 cm，西牆衣櫃閃開門軸，靠門階梯櫃位於門右 37 cm 處。',
       bullets: [
-        '靠門邊四階儲物梯櫃（X: 490–527, Z: 559–665）：4 格白色大抽屜朝房內好拉取，進門即上樓',
-        '上鋪床下取消書桌，改為與參考圖同款之「白色開放層架＋原木雙門吊櫃＋抽屜收納牆」',
-        '東北角補上 96 cm 頂天衣櫃；西牆原書桌區整面改為 136 cm 原木＋白門雙層收納櫃（共 4 大收納區）'
+        '沿用現有 3.5 尺單人加大床（Z: 700–812, X: 340–538），床尾無干涉穿入高架床下',
+        '高架床改為白橡雙色護欄＋靠門側四階儲物階梯櫃（X: 527–627, Z: 560–618）',
+        '西牆原書桌改為 137 cm 大衣櫃（X: 340–398, Z: 559–696），高架床下補上兩組白橡收納櫃'
       ]
     },
     trundle: {
@@ -1625,63 +1625,57 @@
       addBox(b, 505, 0, 559, 625, 215, 615, PALETTE.white, 0, true);
 
     } else if (state.bed2Mode === 'lLoft') {
-      // ---- OPTION 2B: PHOTO-STYLE TWO-TONE L-LOFT + EXISTING 3.5-FT BED + DOOR-SIDE STAIRCASE + MAX STORAGE (NO DESK!) ----
-      // 1. Upper Bunk in South-East corner (X: 527..627, Z: 618..818): Oak posts + White front fascia beam + Arched Oak guardrail
-      const lx1 = 527, lx2 = 627, lz1 = 618, lz2 = 818, p = 7;
-      addBox(b, lx1, 0, lz1, lx1+p, 208, lz1+p, PALETTE.oak, 4, true);     // NW post
-      addBox(b, lx2-p, 0, lz1, lx2, 208, lz1+p, PALETTE.oak, 4, true);     // NE post
-      addBox(b, lx1, 0, lz2-p, lx1+p, 208, lz2, PALETTE.oak, 4, true);     // SW post
-      addBox(b, lx2-p, 0, lz2-p, lx2, 208, lz2, PALETTE.oak, 4, true);     // SE post
-      // White front fascia beam under mattress (Y: 138..156) + oak deck
-      addBox(b, lx1, 138, lz1, lx1+3.5, 156, lz2, PALETTE.white, 0, true);
-      addBox(b, lx1+3.5, 146, lz1, lx2, 154, lz2, PALETTE.oak, 4, false);
-      // Mattress (Y: 154..168) + sage duvet + pillow
-      addBox(b, lx1+4, 154, lz1+4, lx2-4, 168, lz2-4, PALETTE.bed1, 7, false);
-      addBox(b, lx1+3, 164, lz1+4, lx2-3, 171, lz2-64, PALETTE.bed3, 7, true);
-      addBox(b, lx1+18, 168, lz2-42, lx2-18, 179, lz2-8, PALETTE.white, 7, false);
-      // Photo-style stepped arched oak guardrail along West aisle side (leaving North entry gap z1..z1+46 for staircase!)
-      addBox(b, lx1, 156, lz1+46, lx1+4, 196, lz2, PALETTE.oak, 4, true);
-      addBox(b, lx1, 196, lz1+108, lx1+4, 206, lz2-14, PALETTE.oak, 4, true); // Higher arched section near window
-      addBox(b, lx1, 156, lz2-4, lx2, 208, lz2, PALETTE.oak, 4, true);        // Solid South window-side end panel
-      addBox(b, lx1+36, 156, lz1, lx2, 196, lz1+4, PALETTE.oak, 4, true);     // North end partial rail next to stairs
+      // ---- OPTION 2B: STAGGERED L-SHAPED LOFT (Photo Style) + EXISTING 3.5-FT SINGLE-PLUS BED ----
+      // 1. Open 4-Post Loft Bed in South-East corner (X: 527..627, Z: 618..818; white fascia + warm oak guardrail)
+      const lx1 = 527, lx2 = 627, lz1 = 618, lz2 = 818, p = 6;
+      addBox(b, lx1, 0, lz1, lx1+p, 206, lz1+p, PALETTE.oak, 4, true);
+      addBox(b, lx2-p, 0, lz1, lx2, 206, lz1+p, PALETTE.oak, 4, true);
+      addBox(b, lx1, 0, lz2-p, lx1+p, 206, lz2, PALETTE.oak, 4, true);
+      addBox(b, lx2-p, 0, lz2-p, lx2, 206, lz2, PALETTE.oak, 4, true);
+      addBox(b, lx1, 148, lz1, lx2, 158, lz2, PALETTE.oak, 4, true);
+      // Mattress + duvet + pillow (head at South window wall)
+      addBox(b, lx1+4, 158, lz1+4, lx2-4, 170, lz2-4, PALETTE.bed1, 7, false);
+      addBox(b, lx1+3, 166, lz1+4, lx2-3, 173, lz2-64, PALETTE.bed3, 7, true);
+      addBox(b, lx1+18, 170, lz2-42, lx2-18, 181, lz2-8, PALETTE.white, 7, false);
+      // Photo-style White Horizontal Fascia Band + Oak Safety Guardrail (open at North Z=618..678 for staircase entry!)
+      addBox(b, lx1, 142, lz1, lx1+4, 166, lz2, PALETTE.white, 0, true);       // White front apron
+      addBox(b, lx1, 166, lz1+60, lx1+4, 204, lz2, PALETTE.oak, 4, true);      // Oak upper safety rail
+      addBox(b, lx1, 204, lz1+82, lx1+4, 212, lz2-36, PALETTE.oak, 4, false);  // Curved top crest accent
+      addBox(b, lx1, 158, lz2-4, lx2, 212, lz2, PALETTE.oak, 4, true);         // High South window safety panel
+      addBox(b, lx1, 166, lz1, lx2, 204, lz1+4, PALETTE.oak, 4, true);         // North end rail (step-in gap on aisle side)
 
-      // 2. Door-Side Stepped Storage Staircase (梯櫃) at North side right next to door (X: 490..527, Z: 559..665)
-      // 4 ascending steps climbing North (Z=559) -> South (Z=665) onto Upper Bunk, white drawer fronts facing West into room!
-      for (let s = 0; s < 4; s++) {
-        const sz1 = 559 + s * 26.5;
-        const sz2 = sz1 + 26.5;
-        const sh  = 37 * (s + 1); // 37, 74, 111, 148 cm
-        addBox(b, 490, 0, sz1, 527, sh, sz2, PALETTE.oak, 4, true);
-        addBox(b, 489.2, 4, sz1+3, 490.5, sh-6, sz2-3, PALETTE.white, 0, true); // White storage drawer front
+      // 2. 4-Step Storage Staircase at Door Side (North end of loft bed: X: 527..627, Z: 560..618, ascending West -> East)
+      const stepW = 25;
+      const stepHeights = [38, 74, 110, 148];
+      for (let i = 0; i < 4; i++) {
+        const sx1 = lx1 + i * stepW;
+        const sx2 = sx1 + stepW;
+        const sh = stepHeights[i];
+        addBox(b, sx1, 0, 562, sx2, sh - 3, 618, PALETTE.oak, 4, true);       // Oak step cabinet body
+        addBox(b, sx1, sh - 3, 560, sx2, sh, 618, PALETTE.oakDk, 4, false);    // Step tread
+        addBox(b, sx1 + 2, 4, 560, sx2 - 2, sh - 6, 563, PALETTE.white, 0, true); // White drawer front facing North
       }
-      // Sloped oak stair side handrail panels (stepped profile)
-      addBox(b, 490, 0, 559, 493, 52, 586, PALETTE.oakDk, 4, false);
-      addBox(b, 490, 0, 585, 493, 92, 612, PALETTE.oakDk, 4, false);
-      addBox(b, 490, 0, 611, 493, 132, 639, PALETTE.oakDk, 4, false);
-      addBox(b, 490, 0, 638, 493, 168, 665, PALETTE.oakDk, 4, false);
 
-      // 3. Photo-style Under-Loft Built-in White Shelving + Oak Double-Door Cabinet + Drawers (X: 575..625, Z: 620..698)
-      addBox(b, 575, 0, 620, 625, 138, 698, PALETTE.white, 0, true);          // White shelving carcase
-      addBox(b, 573, 0, 620, 576, 48, 698, PALETTE.white, 0, true);           // Lower white drawer fronts
-      addBox(b, 573, 72, 638, 576, 130, 682, PALETTE.oak, 4, true);           // Signature oak double doors in middle!
+      // 3. Existing 3.5-ft Single-Plus Bed (112 x 198 cm: X: 340..538, Z: 700..812)
+      addBox(b, 340, 0, 700, 350, 94, 812, PALETTE.oak, 4, true);              // West Headboard (112 cm wide)
+      addBox(b, 350, 12, 700, 538, 32, 812, PALETTE.oak, 4, true);             // Frame (198 cm long)
+      addBox(b, 352, 32, 703, 535, 50, 809, PALETTE.bed1, 7, false);           // 3.5-ft Mattress (106 x 188 cm)
+      addBox(b, 405, 45, 702, 536, 52, 810, PALETTE.bed2, 7, true);            // Warm oat duvet
+      addBox(b, 356, 50, 722, 394, 62, 790, PALETTE.white, 7, false);          // Wide pillow
 
-      // 4. Existing 3.5-ft Single-Plus Bed with White Under-Bed Drawers (112 x 198 cm: X: 340..538, Z: 700..812)
-      addBox(b, 340, 0, 700, 350, 94, 812, PALETTE.oak, 4, true);             // West Headboard (112 cm wide)
-      addBox(b, 350, 0, 700, 538, 32, 812, PALETTE.white, 0, true);           // White drawer bed base (matching photo!)
-      addBox(b, 354, 4, 699, 440, 26, 701, PALETTE.white, 0, true);           // Pull-out drawer 1 front
-      addBox(b, 444, 4, 699, 530, 26, 701, PALETTE.white, 0, true);           // Pull-out drawer 2 front
-      addBox(b, 352, 32, 703, 535, 50, 809, PALETTE.bed1, 7, false);          // 3.5-ft Mattress (106 x 188 cm)
-      addBox(b, 405, 45, 702, 536, 52, 810, PALETTE.bed2, 7, true);           // Warm oat duvet
-      addBox(b, 356, 50, 722, 394, 62, 790, PALETTE.white, 7, false);         // Wide pillow
+      // 4. West Wall Full-Height Wardrobe (replacing Desk 2: X: 340..398, Z: 559..696, H: 215 cm, clear left of door!)
+      addBox(b, 340, 0, 559, 398, 215, 696, PALETTE.white, 0, true);
+      addBox(b, 397, 0, 624, 399, 215, 696, PALETTE.oak, 4, false);            // Accent oak sliding door panel
 
-      // 5. Extra Storage Cabinets (Desks REMOVED — Full Storage!)
-      // (a) North-East Tall Wardrobe behind staircase (X: 529..625, Z: 559..616, H: 215 cm)
-      addBox(b, 529, 0, 559, 625, 215, 616, PALETTE.white, 0, true);
-      addBox(b, 529, 0, 616, 577, 215, 618, PALETTE.oak, 4, false);           // Accent oak door
-      // (b) West Wall Full-Height Storage Wardrobe + Drawer Cabinet replacing Desk 2 (X: 340..392, Z: 560..696, H: 195 cm)
-      addBox(b, 340, 0, 560, 392, 195, 696, PALETTE.white, 0, true);
-      addBox(b, 392, 0, 560, 394, 195, 628, PALETTE.oak, 4, false);           // Oak accent sliding/hinged door
-      addBox(b, 392, 6, 632, 394, 58, 692, PALETTE.oak, 4, true);             // Lower drawer fronts facing room
+      // 5. Two Storage Cabinets Under the Loft Bed (replacing Desk 1: X: 565..625, H: 146 cm, white + oak two-tone!)
+      // Cabinet 1 (North half: Z: 622..710)
+      addBox(b, 565, 0, 622, 625, 146, 710, PALETTE.white, 0, true);
+      addBox(b, 563, 44, 626, 566, 140, 706, PALETTE.oak, 4, false);           // Oak upper cabinet doors
+      addBox(b, 563, 4, 626, 566, 40, 706, PALETTE.white, 0, true);            // Lower white drawer
+      // Cabinet 2 (South half: Z: 714..812, 27 cm clear behind 3.5-ft bed foot!)
+      addBox(b, 565, 0, 714, 625, 146, 812, PALETTE.white, 0, true);
+      addBox(b, 563, 44, 718, 566, 140, 808, PALETTE.oak, 4, false);           // Oak upper cabinet doors
+      addBox(b, 563, 4, 718, 566, 40, 808, PALETTE.white, 0, true);            // Lower white drawer
 
     } else if (state.bed2Mode === 'trundle') {
       // ---- OPTION 3: SINGLE BED + PULL-OUT TRUNDLE BED (ZERO DOOR COLLISION!) ----
@@ -1927,8 +1921,8 @@
     balcony:  ROOMS[7].cam
   };
 
-  let cam = { ...PRESETS.living, target: [...PRESETS.living.target] };
-  let camGoal = { ...PRESETS.living, target: [...PRESETS.living.target] };
+  let cam = { ...PRESETS.bed2loft, target: [...PRESETS.bed2loft.target] };
+  let camGoal = { ...PRESETS.bed2loft, target: [...PRESETS.bed2loft.target] };
 
   function flyTo(preset) {
     camGoal.az = preset.az;
@@ -2264,7 +2258,7 @@
   syncFloorUI();
   syncWallUI();
   syncBed2UI();
-  selectRoom('living');
+  selectRoom('bed2');
 
   // =========================================================================
   // 7. RENDER LOOP & LIVE THEME SYNC
