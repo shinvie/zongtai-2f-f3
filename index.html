@@ -1386,10 +1386,10 @@
     // Taupe/Grey Entry Cabinet next to Fridge partition (from frame_01: X: 118..156, Z: 155..238, H: 122 cm)
     addBox(b, 118, 0, 155, 156, 122, 238, [0.64, 0.61, 0.56, 1], 0, true);
 
-    // ---- DINING ROOM (餐廳 — 餐桌與兩段式原木電器架上下交錯，依 Photo 3 還原！) ----
-    // 1. Horizontal Light-Oak Dining Table interlocking directly into the Appliance Rack (X: 156..292, Z: 300..380)
-    addBox(b, 156, 71, 300, 292, 75, 380, PALETTE.oak, 4, true);
-    for (const [lx, lz] of [[162,306],[274,306],[162,370],[274,370]]) {
+    // ---- DINING ROOM (餐廳 — 餐桌與兩段式原木電器架上下交錯，往走廊方向移動至距牆邊約 21 cm) ----
+    // 1. Horizontal Light-Oak Dining Table interlocking directly into the Appliance Rack (X: 156..292, Z: 350..430)
+    addBox(b, 156, 71, 350, 292, 75, 430, PALETTE.oak, 4, true);
+    for (const [lx, lz] of [[162,356],[274,356],[162,420],[274,420]]) {
       addBox(b, lx, 0, lz, lx+5, 71, lz+5, PALETTE.oakDk, 4, false);
     }
     // 5 White Molded Shell Nordic Dining Chairs with Oak Legs (2 North, 2 South, 1 West)
@@ -1402,33 +1402,33 @@
         addBox(b, cx+ox-1.5, 0, cz+oz-1.5, cx+ox+1.5, 42, cz+oz+1.5, PALETTE.oak, 4, false);
       }
     };
-    addWhiteChair(192, 278, 'N');
-    addWhiteChair(248, 278, 'N');
-    addWhiteChair(192, 402, 'S');
-    addWhiteChair(248, 402, 'S');
-    addWhiteChair(134, 340, 'W');
+    addWhiteChair(192, 328, 'N');
+    addWhiteChair(248, 328, 'N');
+    addWhiteChair(192, 452, 'S');
+    addWhiteChair(248, 452, 'S');
+    addWhiteChair(134, 390, 'W');
 
-    // 2. Two-Section Light-Oak Appliance Rack against Lake-Teal Wall (X: 280..325, Z: 255..385)
-    // Wide right section (Z: 296..385) interlocks vertically with Dining Table (tabletop Y=71..75; oven/bins/microwave above!)
-    for (const pz of [255, 296, 381]) {
+    // 2. Two-Section Light-Oak Appliance Rack against Lake-Teal Wall (X: 280..325, Z: 305..435 — 21 cm from corridor edge Z=456!)
+    // Wide right section (Z: 346..435) interlocks vertically with Dining Table (tabletop Y=71..75; oven/bins/microwave above!)
+    for (const pz of [305, 346, 431]) {
       addBox(b, 280, 0, pz, 285, 146, pz+4, PALETTE.oakDk, 4, false);
       addBox(b, 320, 0, pz, 325, 146, pz+4, PALETTE.oakDk, 4, false);
     }
     // Lower shelf under table (Y=12) + Upper shelves above interlocked tabletop (Y=75, 110, 130)
-    addBox(b, 280, 12, 255, 325, 15.5, 385, PALETTE.oak, 4, true);
-    addBox(b, 280, 62, 255, 325, 65.5, 296, PALETTE.oak, 4, true);           // Left narrow middle shelf
-    addBox(b, 280, 75, 296, 325, 78.5, 385, PALETTE.oak, 4, true);           // Oven shelf flush right above tabletop!
-    addBox(b, 280, 110, 255, 325, 113.5, 385, PALETTE.oak, 4, true);
-    addBox(b, 280, 128, 296, 325, 131.5, 385, PALETTE.oak, 4, true);
+    addBox(b, 280, 12, 305, 325, 15.5, 435, PALETTE.oak, 4, true);
+    addBox(b, 280, 62, 305, 325, 65.5, 346, PALETTE.oak, 4, true);           // Left narrow middle shelf
+    addBox(b, 280, 75, 346, 325, 78.5, 435, PALETTE.oak, 4, true);           // Oven shelf flush right above tabletop!
+    addBox(b, 280, 110, 305, 325, 113.5, 435, PALETTE.oak, 4, true);
+    addBox(b, 280, 128, 346, 325, 131.5, 435, PALETTE.oak, 4, true);
     // Left narrow section: Brown electric pot + white rice cooker
-    addCylY(b, 302, 114, 140, 276, 14, [0.58, 0.44, 0.34, 1], 5, 12);
-    addBox(b, 288, 66, 264, 316, 88, 288, PALETTE.white, 5, true);
+    addCylY(b, 302, 114, 140, 326, 14, [0.58, 0.44, 0.34, 1], 5, 12);
+    addBox(b, 288, 66, 314, 316, 88, 338, PALETTE.white, 5, true);
     // Right wide section above tabletop: Convection Oven (Y: 79..109), 5 White Bins (Y: 114..127), Microwave (Y: 132..164)
-    addBox(b, 285, 79, 306, 322, 109, 374, [0.24, 0.25, 0.27, 1], 5, true);  // Stainless Convection Oven
-    for (let bz = 302; bz <= 368; bz += 16) {
+    addBox(b, 285, 79, 356, 322, 109, 424, [0.24, 0.25, 0.27, 1], 5, true);  // Stainless Convection Oven
+    for (let bz = 352; bz <= 418; bz += 16) {
       addBox(b, 284, 114, bz, 320, 127, bz+13, PALETTE.white, 0, true);
     }
-    addBox(b, 284, 132, 308, 322, 164, 372, [0.18, 0.19, 0.21, 1], 5, true); // Black Panasonic Microwave
+    addBox(b, 284, 132, 358, 322, 164, 422, [0.18, 0.19, 0.21, 1], 5, true); // Black Panasonic Microwave
 
     // ---- L-SHAPED KITCHEN (L 型廚房) ----
     // Lower Cabinets along North (X: 168..405, Z: 3..63) & West wing (X: 168..228, Z: 63..152)
